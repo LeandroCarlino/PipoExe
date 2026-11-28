@@ -1,4 +1,5 @@
 import { getTranslations, TranslationPack } from '../i18n/translations';
+import { getV3Translations, V3Pack } from '../i18n/translations_v3';
 import { fileSystem, NG_PLUS_PASSWORDS } from '../os/FileSystem';
 import {
   AchievementId,
@@ -12,7 +13,9 @@ import {
 } from '../os/types';
 import { windowManager } from '../os/WindowManager';
 import { audioSynth } from './AudioSynth';
+import { musicEngine } from './MusicEngine';
 import { saveManager } from './SaveManager';
+import { voiceEngine } from './VoiceEngine';
 
 export interface GameSnapshot {
   phase: GamePhase;
@@ -47,6 +50,12 @@ export interface GameSnapshot {
   screenFlippedUntil: number;
   achievementToast: AchievementId | null;
   y2kOpen: boolean;
+  // v3.0.0 Commercial Edition
+  act: 1 | 2 | 3;
+  quizCompleted: boolean;
+  tapeDecoded: boolean;
+  paintDecoded: boolean;
+  glassKnockTick: number;
 }
 
 function pickPasswordForRun(runsCompleted: number): string {
@@ -103,6 +112,11 @@ class GameStateStore {
       screenFlippedUntil: 0,
       achievementToast: null,
       y2kOpen: false,
+      act: 1,
+      quizCompleted: false,
+      tapeDecoded: false,
+      paintDecoded: false,
+      glassKnockTick: 0,
     };
   }
 
@@ -125,6 +139,10 @@ class GameStateStore {
 
   public t(): TranslationPack {
     return getTranslations(this.state.saveData.locale);
+  }
+
+  public t3(): V3Pack {
+    return getV3Translations(this.state.saveData.locale);
   }
 
   public isFrozen(now = Date.now()): boolean {
@@ -261,6 +279,9 @@ class GameStateStore {
       theme: ThemeId;
       nightmareMode: boolean;
       speedrunMode: boolean;
+      ttsEnabled: boolean;
+      playerColor: string | null;
+      playerPromise: boolean | null;
     }>
   ): void {
     const prevLocale = this.state.saveData.locale;
@@ -269,7 +290,11 @@ class GameStateStore {
     if (partial.locale && partial.locale !== prevLocale) {
       fileSystem.setLocale(partial.locale);
       const t = getTranslations(partial.locale);
-      windowManager.localizeOpenWindowTitles(t.windows);
+      const t3 = getV3Translations(partial.locale);
+      windowManager.localizeOpenWindowTitles({
+        ...t.windows,
+        ...t3.windows,
+      });
     }
     this.state = { ...this.state, saveData: updated };
     this.emit();
@@ -283,8 +308,54 @@ class GameStateStore {
     this.state = {
       ...this.state,
       pipoInstalled: true,
+      act: isNightmare ? 2 : 1,
       phase: isNightmare ? 'phase2_suspicious' : 'phase1_friendly',
       controlPercent: isNightmare ? 18 : 4,
+    };
+    this.emit();
+  }
+
+  public completeFriendshipQuiz(color: string, promise: boolean): void {
+    const updated = saveManager.updateSettings({
+      playerColor: color,
+      playerPromise: promise,
+    });
+    const nextPhase: GamePhase =
+      this.state.phase === 'phase1_friendly' ? 'phase2_suspicious' : this.state.phase;
+    this.state = {
+      ...this.state,
+      saveData: updated,
+      quizCompleted: true,
+      act: Math.max(this.state.act, 2) as 1 | 2 | 3,
+      phase: nextPhase,
+      controlPercent: Math.max(this.state.controlPercent, 14),
+    };
+    this.unlockAchievement('quiz_friend');
+    this.emit();
+  }
+
+  public markTapeDecoded(): void {
+    if (this.state.tapeDecoded) return;
+    this.state = { ...this.state, tapeDecoded: true };
+    this.unlockAchievement('tape_decoder');
+    this.emit();
+  }
+
+  public markPaintDecoded(): void {
+    if (this.state.paintDecoded) return;
+    const reduced = Math.max(0, this.state.controlPercent - 6);
+    this.state = { ...this.state, paintDecoded: true, controlPercent: reduced };
+    this.emit();
+  }
+
+  public triggerGlassKnock(): void {
+    if (this.state.saveData.reduceGlitch) return;
+    audioSynth.playWindowThud();
+    this.state = {
+      ...this.state,
+      glassKnockTick: this.state.glassKnockTick + 1,
+      shakeTick: this.state.shakeTick + 1,
+      shakeIntensity: 'heavy',
     };
     this.emit();
   }
@@ -294,6 +365,7 @@ class GameStateStore {
     if (this.state.phase !== 'phase1_friendly') return false;
     this.state = {
       ...this.state,
+      act: Math.max(this.state.act, 2) as 1 | 2 | 3,
       phase: 'phase2_suspicious',
       controlPercent: Math.max(this.state.controlPercent, 14),
     };
@@ -331,18 +403,22 @@ class GameStateStore {
     audioSynth.playDeleteCore();
 
     let nextPhase: GamePhase = this.state.phase;
+    let nextAct: 1 | 2 | 3 = this.state.act;
     let nextControl = Math.max(0, this.state.controlPercent - 8);
     if (count === 1) {
       nextPhase = 'phase3_panic';
+      nextAct = Math.max(nextAct, 2) as 1 | 2 | 3;
       nextControl = Math.max(nextControl, 30);
     } else if (count === 2) {
       nextPhase = 'phase4_boss';
+      nextAct = 3;
       nextControl = Math.max(nextControl, 58);
     }
 
     this.state = {
       ...this.state,
       coreDeleted,
+      act: nextAct,
       phase: nextPhase,
       controlPercent: nextControl,
       shakeTick: this.state.shakeTick + 1,
@@ -598,6 +674,7 @@ class GameStateStore {
   }
 
   public resetGame(): void {
+    voiceEngine.stop();
     const saved = saveManager.getData();
     const pw = pickPasswordForRun(saved.runsCompleted);
     fileSystem.setLocale(saved.locale);
@@ -633,6 +710,13 @@ class GameStateStore {
       frozen,
       false
     );
+    musicEngine.tick(
+      this.state.act,
+      this.state.pipoInstalled && !this.state.ending,
+      frozen,
+      this.state.paused,
+      this.state.saveData.sfxVolume
+    );
 
     if (!this.state.pipoInstalled) {
       return { justUnfroze, autoEscalated };
@@ -645,7 +729,11 @@ class GameStateStore {
     if (nextPhase === 'phase1_friendly') {
       this.phase1Elapsed += dtSeconds;
       nextControl = Math.min(9, nextControl + dtSeconds * 0.14);
-      if (this.phase1Elapsed >= 32) {
+      // Do not auto-escalate while player is still bonding in Act I Quiz
+      const quizOpen = windowManager
+        .getWindows()
+        .some((w) => w.appId === 'quiz' && !w.minimized);
+      if (this.phase1Elapsed >= 45 && !quizOpen) {
         nextPhase = 'phase2_suspicious';
         nextControl = Math.max(nextControl, 14);
         autoEscalated = true;
@@ -670,9 +758,17 @@ class GameStateStore {
       }
     }
 
+    const nextAct: 1 | 2 | 3 =
+      nextPhase === 'phase4_boss' || nextControl >= 75
+        ? 3
+        : nextPhase !== 'phase1_friendly'
+        ? (Math.max(this.state.act, 2) as 1 | 2 | 3)
+        : 1;
+
     this.state = {
       ...this.state,
       elapsedSeconds: nextElapsed,
+      act: nextAct,
       phase: nextPhase,
       controlPercent: nextControl,
     };

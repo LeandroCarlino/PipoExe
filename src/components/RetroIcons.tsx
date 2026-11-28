@@ -237,6 +237,47 @@ export const RetroIcon: React.FC<RetroIconProps> = ({ kind, size = 32 }) => {
         </svg>
       );
 
+    case 'browser':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" shapeRendering="crispEdges">
+          <circle cx="16" cy="16" r="12" fill="#1e88e5" stroke="#000" strokeWidth="1.5" />
+          <ellipse cx="16" cy="16" rx="6" ry="12" fill="none" stroke="#b3e5fc" strokeWidth="1.4" />
+          <line x1="4" y1="16" x2="28" y2="16" stroke="#b3e5fc" strokeWidth="1.4" />
+          <path d="M4 21 Q16 10 28 11" fill="none" stroke="#ffe640" strokeWidth="2.5" />
+        </svg>
+      );
+
+    case 'quiz':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" shapeRendering="crispEdges">
+          <rect x="4" y="4" width="24" height="24" rx="3" fill="#fff59d" stroke="#000" strokeWidth="1.5" />
+          <path d="M16 13 L12 9 C10 7 8 9 9 12 L16 19 L23 12 C24 9 22 7 20 9 Z" fill="#ff3b6b" />
+          <rect x="9" y="22" width="14" height="2.5" fill="#000080" />
+        </svg>
+      );
+
+    case 'tapes':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" shapeRendering="crispEdges">
+          <rect x="3" y="7" width="26" height="18" rx="2" fill="#2c3e50" stroke="#000" strokeWidth="1.5" />
+          <rect x="6" y="10" width="20" height="7" fill="#ecf0f1" />
+          <circle cx="11" cy="13.5" r="2.2" fill="#000" />
+          <circle cx="21" cy="13.5" r="2.2" fill="#000" />
+          <polygon points="8,25 10,21 22,21 24,25" fill="#7f8c8d" />
+        </svg>
+      );
+
+    case 'paint':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" shapeRendering="crispEdges">
+          <rect x="4" y="4" width="24" height="24" fill="#fff" stroke="#000" strokeWidth="1.5" />
+          <circle cx="11" cy="12" r="3" fill="#ff3b3b" />
+          <circle cx="20" cy="11" r="3" fill="#ffe640" />
+          <circle cx="12" cy="21" r="3" fill="#2ecc71" />
+          <line x1="17" y1="24" x2="26" y2="15" stroke="#000080" strokeWidth="3" />
+        </svg>
+      );
+
     case 'warning':
     default:
       return (

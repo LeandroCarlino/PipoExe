@@ -20,6 +20,8 @@ const ALL_ACHIEVEMENTS: AchievementId[] = [
   'konami_cool',
   'y2k_bug',
   'nightmare_survivor',
+  'quiz_friend',
+  'tape_decoder',
 ];
 
 function formatBestTime(sec: number): string {
@@ -43,6 +45,7 @@ export const PauseMenu: React.FC = () => {
   if (!gs.pauseModalOpen || gs.ending) return null;
 
   const t = gameState.t().pause;
+  const t3 = gameState.t3().pauseExtras;
 
   const handleClose = () => {
     audioSynth.playClick();
@@ -110,7 +113,7 @@ export const PauseMenu: React.FC = () => {
                 setActiveTab('achievements');
               }}
             >
-              🏆 {t.tabAchievements} ({gs.saveData.achievements.length}/8)
+              🏆 {t.tabAchievements} ({gs.saveData.achievements.length}/10)
             </button>
             <button
               className={`win98-tab ${activeTab === 'help' ? 'active' : ''}`}
@@ -216,6 +219,17 @@ export const PauseMenu: React.FC = () => {
                 <label className="pause-check-row">
                   <input
                     type="checkbox"
+                    checked={gs.saveData.ttsEnabled}
+                    onChange={(e) =>
+                      gameState.updateSettings({ ttsEnabled: e.target.checked })
+                    }
+                  />
+                  <span>{t3.ttsEnabled}</span>
+                </label>
+
+                <label className="pause-check-row">
+                  <input
+                    type="checkbox"
                     checked={gs.saveData.reduceGlitch}
                     onChange={(e) =>
                       gameState.updateSettings({ reduceGlitch: e.target.checked })
@@ -253,13 +267,25 @@ export const PauseMenu: React.FC = () => {
                 </div>
                 {ALL_ACHIEVEMENTS.map((id) => {
                   const unlocked = gs.saveData.achievements.includes(id);
+                  const achName =
+                    id === 'quiz_friend'
+                      ? t3.quiz_friend_name
+                      : id === 'tape_decoder'
+                      ? t3.tape_decoder_name
+                      : t.achNames[id];
+                  const achDesc =
+                    id === 'quiz_friend'
+                      ? t3.quiz_friend_desc
+                      : id === 'tape_decoder'
+                      ? t3.tape_decoder_desc
+                      : t.achDescs[id];
                   return (
                     <div key={id} className={`ending-card ${unlocked ? 'unlocked' : ''}`}>
                       <div className="ending-card-head">
                         <span>{unlocked ? '🏆' : '🔒'}</span>
-                        <strong>{unlocked ? t.achNames[id] : t.lockedAch}</strong>
+                        <strong>{unlocked ? achName : t.lockedAch}</strong>
                       </div>
-                      <p>{t.achDescs[id]}</p>
+                      <p>{achDesc}</p>
                     </div>
                   );
                 })}

@@ -13,7 +13,11 @@ export type AppId =
   | 'mines'
   | 'defrag'
   | 'imgview'
-  | 'customize';
+  | 'customize'
+  | 'browser'
+  | 'quiz'
+  | 'tapes'
+  | 'paint';
 
 export type EndingId = 'good' | 'bad' | 'secret' | 'floppy' | 'format' | 'repair';
 
@@ -25,7 +29,9 @@ export type AchievementId =
   | 'mines_winner'
   | 'konami_cool'
   | 'y2k_bug'
-  | 'nightmare_survivor';
+  | 'nightmare_survivor'
+  | 'quiz_friend'
+  | 'tape_decoder';
 
 export type WallpaperId =
   | 'teal98'
@@ -95,7 +101,11 @@ export type IconKind =
   | 'image'
   | 'customize'
   | 'floppy'
-  | 'patch';
+  | 'patch'
+  | 'browser'
+  | 'quiz'
+  | 'tapes'
+  | 'paint';
 
 export interface FileNode {
   id: string;
@@ -178,6 +188,9 @@ export interface SaveData {
   nightmareMode: boolean;
   speedrunMode: boolean;
   bestTimeSeconds: number | null;
+  ttsEnabled: boolean;
+  playerColor: string | null;
+  playerPromise: boolean | null;
 }
 
 export interface ContextMenuState {

@@ -19,6 +19,8 @@ const VALID_ACHIEVEMENTS: AchievementId[] = [
   'konami_cool',
   'y2k_bug',
   'nightmare_survivor',
+  'quiz_friend',
+  'tape_decoder',
 ];
 const VALID_WALLPAPERS: WallpaperId[] = [
   'teal98',
@@ -56,6 +58,9 @@ const DEFAULT_SAVE: SaveData = {
   nightmareMode: false,
   speedrunMode: false,
   bestTimeSeconds: null,
+  ttsEnabled: true,
+  playerColor: null,
+  playerPromise: null,
 };
 
 export class SaveManager {
@@ -119,6 +124,11 @@ export class SaveManager {
           typeof parsed.bestTimeSeconds === 'number' && parsed.bestTimeSeconds > 0
             ? parsed.bestTimeSeconds
             : null,
+        ttsEnabled:
+          typeof parsed.ttsEnabled === 'boolean' ? parsed.ttsEnabled : DEFAULT_SAVE.ttsEnabled,
+        playerColor: typeof parsed.playerColor === 'string' ? parsed.playerColor : null,
+        playerPromise:
+          typeof parsed.playerPromise === 'boolean' ? parsed.playerPromise : null,
       };
     } catch {
       return {
@@ -193,6 +203,9 @@ export class SaveManager {
         | 'theme'
         | 'nightmareMode'
         | 'speedrunMode'
+        | 'ttsEnabled'
+        | 'playerColor'
+        | 'playerPromise'
       >
     >
   ): SaveData {

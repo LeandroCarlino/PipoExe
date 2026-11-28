@@ -689,6 +689,23 @@ class AudioSynth {
     osc.stop(now + 0.17);
   }
 
+  public playWindowThud(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || this.sfxVolume <= 0) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(38, now + 0.19);
+    gain.gain.setValueAtTime(0.22 * this.sfxVolume, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.24);
+  }
+
   public playCoolSynth(): void {
     const ctx = this.ensureContext();
     if (!ctx || this.sfxVolume <= 0) return;
@@ -710,6 +727,107 @@ class AudioSynth {
       osc.start(t);
       osc.stop(t + 0.52);
     });
+  }
+
+  public playCrtPowerOn(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || this.sfxVolume <= 0) return;
+    const now = ctx.currentTime;
+    const click = ctx.createOscillator();
+    const clickGain = ctx.createGain();
+    click.type = 'square';
+    click.frequency.setValueAtTime(160, now);
+    click.frequency.exponentialRampToValueAtTime(55, now + 0.04);
+    clickGain.gain.setValueAtTime(0.18 * this.sfxVolume, now);
+    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+    click.connect(clickGain);
+    clickGain.connect(ctx.destination);
+    click.start(now);
+    click.stop(now + 0.05);
+
+    const tube = ctx.createOscillator();
+    const tubeGain = ctx.createGain();
+    tube.type = 'sine';
+    tube.frequency.setValueAtTime(1400, now + 0.04);
+    tube.frequency.exponentialRampToValueAtTime(9200, now + 0.45);
+    tubeGain.gain.setValueAtTime(0.0001, now + 0.04);
+    tubeGain.gain.linearRampToValueAtTime(0.03 * this.sfxVolume, now + 0.14);
+    tubeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+    tube.connect(tubeGain);
+    tubeGain.connect(ctx.destination);
+    tube.start(now + 0.04);
+    tube.stop(now + 0.52);
+  }
+
+  public playCrtPowerOff(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || this.sfxVolume <= 0) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(3400, now);
+    osc.frequency.exponentialRampToValueAtTime(70, now + 0.28);
+    gain.gain.setValueAtTime(0.08 * this.sfxVolume, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.32);
+  }
+
+  public playMechanicalKey(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || this.sfxVolume <= 0) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(1450 + Math.random() * 240, now);
+    osc.frequency.exponentialRampToValueAtTime(260, now + 0.018);
+    gain.gain.setValueAtTime(0.06 * this.sfxVolume, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.025);
+  }
+
+  public playHddSeek(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || this.sfxVolume <= 0) return;
+    const now = ctx.currentTime;
+    [0, 0.032, 0.068].forEach((offset) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const t = now + offset;
+      osc.frequency.setValueAtTime(180 + Math.random() * 90, t);
+      osc.frequency.exponentialRampToValueAtTime(75, t + 0.02);
+      gain.gain.setValueAtTime(0.055 * this.sfxVolume, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.024);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.026);
+    });
+  }
+
+  public playTapeClick(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || this.sfxVolume <= 0) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(95, now + 0.035);
+    gain.gain.setValueAtTime(0.11 * this.sfxVolume, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.045);
   }
 }
 

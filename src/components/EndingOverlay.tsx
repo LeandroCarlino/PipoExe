@@ -17,6 +17,80 @@ function getSpeedrunRank(sec: number): string {
   return 'C';
 }
 
+const EndingCinematic: React.FC<{ ending: Exclude<EndingId, 'bad'> }> = ({ ending }) => {
+  switch (ending) {
+    case 'good':
+      return (
+        <svg viewBox="0 0 320 96" className="ending-cinematic-svg cine-good">
+          <rect width="320" height="96" fill="#062929" />
+          <line x1="16" y1="48" x2="304" y2="48" stroke="#7fffa8" strokeWidth="2" className="cine-beam" />
+          <g className="cine-fade-pipo" transform="translate(135, 18)">
+            <rect x="0" y="6" width="50" height="46" rx="10" fill="#7fffa8" stroke="#000" strokeWidth="2" opacity="0.65" />
+            <rect x="9" y="14" width="32" height="22" rx="4" fill="#122922" />
+            <rect x="15" y="21" width="5" height="6" fill="#7fffa8" />
+            <rect x="30" y="21" width="5" height="6" fill="#7fffa8" />
+          </g>
+        </svg>
+      );
+    case 'secret':
+      return (
+        <svg viewBox="0 0 320 96" className="ending-cinematic-svg cine-secret">
+          <defs>
+            <linearGradient id="sunsetG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#ff9a9e" />
+              <stop offset="100%" stopColor="#fad0c4" />
+            </linearGradient>
+          </defs>
+          <rect width="320" height="96" fill="url(#sunsetG)" />
+          <circle cx="160" cy="70" r="34" fill="#ffe680" opacity="0.75" />
+          <text x="68" y="34" fill="#ff2a6d" fontSize="18" className="cine-float-heart">♥</text>
+          <text x="236" y="42" fill="#ff2a6d" fontSize="16" className="cine-float-heart">♥</text>
+          <g className="cine-bounce-pipo" transform="translate(135, 24)">
+            <rect x="0" y="4" width="50" height="46" rx="10" fill="#ffb3d9" stroke="#000" strokeWidth="2" />
+            <rect x="9" y="12" width="32" height="22" rx="4" fill="#2d1124" />
+            <text x="14" y="27" fill="#ff4d88" fontSize="10">♥ ♥</text>
+          </g>
+        </svg>
+      );
+    case 'floppy':
+      return (
+        <svg viewBox="0 0 320 96" className="ending-cinematic-svg cine-floppy">
+          <rect width="320" height="96" fill="#0d233d" />
+          <g className="cine-floppy-eject" transform="translate(130, 14)">
+            <path d="M0 0 H52 L60 8 V64 H0 Z" fill="#1b4f9c" stroke="#fff" strokeWidth="1.5" />
+            <rect x="14" y="0" width="26" height="20" fill="#dcdcdc" />
+            <rect x="10" y="32" width="40" height="24" fill="#fff" />
+            <text x="14" y="47" fill="#000080" fontFamily="monospace" fontSize="9" fontWeight="bold">PIPO 98</text>
+          </g>
+        </svg>
+      );
+    case 'format':
+      return (
+        <svg viewBox="0 0 320 96" className="ending-cinematic-svg cine-format">
+          <rect width="320" height="96" fill="#050505" />
+          <text x="20" y="32" fill="#ff5252" fontFamily="monospace" fontSize="12">FORMAT C:\ 100% COMPLETE</text>
+          <text x="20" y="54" fill="#5dff8b" fontFamily="monospace" fontSize="12">0 BYTES REMAINING</text>
+          <text x="20" y="76" fill="#ffffff" fontFamily="monospace" fontSize="12" className="cine-blink-cursor">C:\&gt; _</text>
+        </svg>
+      );
+    case 'repair':
+      return (
+        <svg viewBox="0 0 320 96" className="ending-cinematic-svg cine-repair">
+          <rect width="320" height="96" fill="#062419" />
+          <polyline
+            points="10,48 60,48 80,22 100,72 120,48 200,48 220,28 240,68 260,48 310,48"
+            fill="none"
+            stroke="#5dff8b"
+            strokeWidth="2.5"
+            className="cine-pulse-wave"
+          />
+          <circle cx="282" cy="24" r="10" fill="#ffe680" />
+          <circle cx="286" cy="22" r="8" fill="#062419" />
+        </svg>
+      );
+  }
+};
+
 export const EndingOverlay: React.FC<EndingOverlayProps> = ({
   ending,
   unlockedCount,
@@ -113,6 +187,7 @@ export const EndingOverlay: React.FC<EndingOverlayProps> = ({
           </div>
         </div>
         <div className="ending-dialog-body">
+          <EndingCinematic ending={ending} />
           <h2>{heading}</h2>
           <p>{body1}</p>
           {body2 && <p>{body2}</p>}

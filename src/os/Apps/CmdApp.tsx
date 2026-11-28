@@ -57,7 +57,7 @@ export const CmdApp: React.FC = () => {
     const cmdLine = raw.trim();
     if (!cmdLine) return;
 
-    audioSynth.playKeyType();
+    audioSynth.playMechanicalKey();
     setHistory((prev) => [cmdLine, ...prev.slice(0, 24)]);
     setHistoryIdx(-1);
 

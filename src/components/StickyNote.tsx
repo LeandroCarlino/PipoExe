@@ -5,6 +5,7 @@ import { fileSystem } from '../os/FileSystem';
 
 export const StickyNote: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -20,11 +21,12 @@ export const StickyNote: React.FC = () => {
   if (gs.ending) return null;
 
   const ts = gameState.t().sticky;
+  const tv3 = gameState.t3().stickyV3;
   const sysUnlocked = fileSystem.isSystemUnlocked();
   const pipoMad = gs.phase === 'phase3_panic' || gs.phase === 'phase4_boss';
 
   const flags = [
-    gs.pipoInstalled,
+    gs.pipoInstalled && gs.quizCompleted,
     gs.docsExplored,
     gs.coreDeleted.corazon,
     sysUnlocked,
@@ -33,7 +35,6 @@ export const StickyNote: React.FC = () => {
   ];
 
   const completed = flags.filter(Boolean).length;
-  const taskTexts = ts.tasks(gs.activePassword);
 
   return (
     <aside
@@ -57,13 +58,31 @@ export const StickyNote: React.FC = () => {
       {!collapsed && (
         <div className="sticky-body">
           <ul>
-            {taskTexts.map((text, idx) => (
+            {tv3.tasksNoSpoiler.map((text, idx) => (
               <li key={idx} className={flags[idx] ? 'task-done' : ''}>
                 <span>{flags[idx] ? '☑' : '☐'}</span>
                 <span>{text}</span>
               </li>
             ))}
           </ul>
+
+          <div className="sticky-hint-area">
+            <button
+              className="sticky-hint-btn"
+              onClick={() => {
+                audioSynth.playClick();
+                setShowHint((h) => !h);
+              }}
+            >
+              {showHint ? tv3.hideHintBtn : tv3.hintBtn}
+            </button>
+            {showHint && (
+              <div className="sticky-hint-text">
+                {tv3.spoilerHint(gs.activePassword)}
+              </div>
+            )}
+          </div>
+
           {pipoMad && <div className="sticky-scribble">{ts.scribble}</div>}
         </div>
       )}

@@ -62,6 +62,7 @@ export const ExplorerApp: React.FC<ExplorerAppProps> = ({
 
   const navigate = (nextPath: string) => {
     audioSynth.playClick();
+    audioSynth.playHddSeek();
     setCurrentPath(nextPath);
     setSelectedId(null);
     setDeleteFeedback(null);

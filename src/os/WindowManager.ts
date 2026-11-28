@@ -209,6 +209,10 @@ class WindowManager {
     mines: string;
     defrag: string;
     customize: string;
+    browser?: string;
+    quiz?: string;
+    tapes?: string;
+    paint?: string;
   }): void {
     this.windows = this.windows.map((w) => {
       if (w.appId === 'explorer') {
@@ -223,10 +227,30 @@ class WindowManager {
       if (w.appId === 'mines') return { ...w, title: titles.mines };
       if (w.appId === 'defrag') return { ...w, title: titles.defrag };
       if (w.appId === 'customize') return { ...w, title: titles.customize };
+      if (w.appId === 'browser' && titles.browser) return { ...w, title: titles.browser };
+      if (w.appId === 'quiz' && titles.quiz) return { ...w, title: titles.quiz };
+      if (w.appId === 'tapes' && titles.tapes) return { ...w, title: titles.tapes };
+      if (w.appId === 'paint' && titles.paint) return { ...w, title: titles.paint };
       if (w.appId === 'notepad' && !w.props?.fileId) return { ...w, title: titles.notepad };
       return w;
     });
     this.emit();
+  }
+
+  public dropWindowsWithGravity(): number {
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
+    let dropped = 0;
+    this.windows.forEach((w) => {
+      if (w.minimized || w.isPopup) return;
+      const floorY = Math.max(24, vh - w.height - 42);
+      if (w.y < floorY - 12) {
+        this.addGhost(w);
+        w.y = floorY;
+        dropped += 1;
+      }
+    });
+    if (dropped > 0) this.emit();
+    return dropped;
   }
 
   public addGhost(win: WindowState): void {

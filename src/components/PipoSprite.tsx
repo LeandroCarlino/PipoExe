@@ -45,6 +45,12 @@ export const PipoSprite: React.FC = () => {
   const isFrozen = pipo.mood === 'frozen';
   const isDancing = gameState.isPipoDancing();
 
+  // Squash & stretch + tilt from live velocity
+  const speedMag = Math.min(18, Math.hypot(pipo.vx, pipo.vy));
+  const stretchX = isFrozen ? 1 : 1 + speedMag * 0.012;
+  const squashY = isFrozen ? 1 : 1 - speedMag * 0.009;
+  const tiltDeg = isFrozen ? 0 : Math.max(-10, Math.min(10, pipo.vx * 0.65));
+
   // Keep speech bubble inside viewport
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
   const bubbleOnLeft = pipo.x > vw - 290;
@@ -123,6 +129,10 @@ export const PipoSprite: React.FC = () => {
             pipoAI.onPipoClicked();
           }}
           title={gameState.t().pipo.tooltip}
+          style={{
+            transform: `rotate(${tiltDeg.toFixed(1)}deg) scale(${stretchX.toFixed(3)}, ${squashY.toFixed(3)})`,
+            transition: 'transform 0.08s linear',
+          }}
         >
           <svg
             width="94"

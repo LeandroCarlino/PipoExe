@@ -28,6 +28,7 @@ export const BootScreen: React.FC<BootScreenProps> = ({ onComplete }) => {
       onComplete();
       return;
     }
+    audioSynth.playCrtPowerOn();
     audioSynth.playBiosBeep();
     setStage('bios');
   };

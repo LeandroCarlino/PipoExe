@@ -2,18 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { audioSynth } from '../game/AudioSynth';
 import { gameState } from '../game/GameState';
 import { pipoAI } from '../game/PipoAI';
+import { BrowserApp } from '../os/Apps/BrowserApp';
 import { ChatApp } from '../os/Apps/ChatApp';
 import { CmdApp } from '../os/Apps/CmdApp';
 import { CustomizeApp } from '../os/Apps/CustomizeApp';
 import { DefragApp } from '../os/Apps/DefragApp';
 import { ExplorerApp } from '../os/Apps/ExplorerApp';
+import { FriendshipQuizApp } from '../os/Apps/FriendshipQuizApp';
 import { ImageViewerApp } from '../os/Apps/ImageViewerApp';
 import { InstallerApp } from '../os/Apps/InstallerApp';
 import { MailApp } from '../os/Apps/MailApp';
 import { MinesApp } from '../os/Apps/MinesApp';
 import { NotepadApp } from '../os/Apps/NotepadApp';
+import { PaintApp } from '../os/Apps/PaintApp';
 import { PipoPopupApp } from '../os/Apps/PipoPopupApp';
 import { RecycleBinApp } from '../os/Apps/RecycleBinApp';
+import { TapePlayerApp } from '../os/Apps/TapePlayerApp';
 import { TaskManagerApp } from '../os/Apps/TaskManagerApp';
 import { fileSystem } from '../os/FileSystem';
 import { ContextMenuState, IconKind, WindowState } from '../os/types';
@@ -40,6 +44,7 @@ export const Desktop: React.FC = () => {
   const [recycleHover, setRecycleHover] = useState(false);
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [shaking, setShaking] = useState<'none' | 'light' | 'heavy'>('none');
+  const [glassKnockActive, setGlassKnockActive] = useState(false);
   const [cursorPos, setCursorPos] = useState({ x: -100, y: -100 });
   const [, setTick] = useState(0);
 
@@ -56,6 +61,7 @@ export const Desktop: React.FC = () => {
 
   const gs = gameState.getState();
   const t = gameState.t();
+  const t3 = gameState.t3();
 
   useEffect(() => {
     if (gs.shakeTick === 0 || gs.saveData.reduceGlitch) return;
@@ -66,6 +72,13 @@ export const Desktop: React.FC = () => {
     );
     return () => window.clearTimeout(timer);
   }, [gs.shakeTick, gs.shakeIntensity, gs.saveData.reduceGlitch]);
+
+  useEffect(() => {
+    if (gs.glassKnockTick === 0 || gs.saveData.reduceGlitch) return;
+    setGlassKnockActive(true);
+    const timer = window.setTimeout(() => setGlassKnockActive(false), 680);
+    return () => window.clearTimeout(timer);
+  }, [gs.glassKnockTick, gs.saveData.reduceGlitch]);
 
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
@@ -205,6 +218,51 @@ export const Desktop: React.FC = () => {
     });
   };
 
+  const openBrowser = () => {
+    windowManager.openWindow({
+      appId: 'browser',
+      title: t3.windows.browser,
+      icon: 'browser',
+      width: 580,
+      height: 400,
+      singleton: true,
+    });
+    pipoAI.onBrowserOpened();
+  };
+
+  const openQuiz = () => {
+    windowManager.openWindow({
+      appId: 'quiz',
+      title: t3.windows.quiz,
+      icon: 'quiz',
+      width: 390,
+      height: 315,
+      singleton: true,
+    });
+  };
+
+  const openTapes = () => {
+    windowManager.openWindow({
+      appId: 'tapes',
+      title: t3.windows.tapes,
+      icon: 'tapes',
+      width: 440,
+      height: 340,
+      singleton: true,
+    });
+  };
+
+  const openPaint = () => {
+    windowManager.openWindow({
+      appId: 'paint',
+      title: t3.windows.paint,
+      icon: 'paint',
+      width: 445,
+      height: 350,
+      singleton: true,
+    });
+  };
+
   const openRecycle = () => {
     windowManager.openWindow({
       appId: 'recycle',
@@ -275,6 +333,34 @@ export const Desktop: React.FC = () => {
       corruptedLabel: scText.chatCorrupt,
       icon: 'chat',
       onOpen: openChat,
+    },
+    {
+      id: 'sc_browser',
+      label: t3.shortcuts.browser,
+      corruptedLabel: t3.shortcuts.browserCorrupt,
+      icon: 'browser',
+      onOpen: openBrowser,
+    },
+    {
+      id: 'sc_quiz',
+      label: t3.shortcuts.quiz,
+      corruptedLabel: t3.shortcuts.quizCorrupt,
+      icon: 'quiz',
+      onOpen: openQuiz,
+    },
+    {
+      id: 'sc_tapes',
+      label: t3.shortcuts.tapes,
+      corruptedLabel: t3.shortcuts.tapesCorrupt,
+      icon: 'tapes',
+      onOpen: openTapes,
+    },
+    {
+      id: 'sc_paint',
+      label: t3.shortcuts.paint,
+      corruptedLabel: t3.shortcuts.paintCorrupt,
+      icon: 'paint',
+      onOpen: openPaint,
     },
     {
       id: 'sc_mines',
@@ -405,6 +491,14 @@ export const Desktop: React.FC = () => {
         return <ImageViewerApp imageNodeId={win.props?.imageNodeId} />;
       case 'customize':
         return <CustomizeApp />;
+      case 'browser':
+        return <BrowserApp />;
+      case 'quiz':
+        return <FriendshipQuizApp windowId={win.id} />;
+      case 'tapes':
+        return <TapePlayerApp />;
+      case 'paint':
+        return <PaintApp />;
       case 'popup':
         return win.props?.popup ? (
           <PipoPopupApp windowId={win.id} popup={win.props.popup} />
@@ -446,6 +540,13 @@ export const Desktop: React.FC = () => {
       }}
     >
       <div className="crt-scanlines" aria-hidden="true" />
+      {!gs.saveData.reduceGlitch && <div className="crt-vignette" aria-hidden="true" />}
+      {!gs.saveData.reduceGlitch && <div className="crt-power-beam" aria-hidden="true" />}
+      {glassKnockActive && (
+        <div className="glass-knock-overlay" aria-hidden="true">
+          <div className="glass-knock-ring" />
+        </div>
+      )}
       {!gs.saveData.reduceGlitch && gs.controlPercent >= 45 && !gs.ending && (
         <div className="vhs-glitch-overlay" aria-hidden="true" />
       )}
@@ -648,7 +749,13 @@ export const Desktop: React.FC = () => {
 
       {gs.achievementToast && (
         <div className="achievement-toast">
-          {t.alerts.achievementUnlocked(t.pause.achNames[gs.achievementToast])}
+          {t.alerts.achievementUnlocked(
+            gs.achievementToast === 'quiz_friend'
+              ? t3.pauseExtras.quiz_friend_name
+              : gs.achievementToast === 'tape_decoder'
+              ? t3.pauseExtras.tape_decoder_name
+              : t.pause.achNames[gs.achievementToast]
+          )}
         </div>
       )}
 

@@ -46,6 +46,7 @@ export const Taskbar: React.FC = () => {
 
   const gs = gameState.getState();
   const t = gameState.t();
+  const t3 = gameState.t3();
   const windows = windowManager.getWindows().filter((w) => !w.isPopup);
   const topWin = windowManager.getTopNonPopupWindow();
   const frozenMs = gameState.getFreezeRemainingMs();
@@ -62,6 +63,9 @@ export const Taskbar: React.FC = () => {
       | 'mines'
       | 'defrag'
       | 'customize'
+      | 'browser'
+      | 'tapes'
+      | 'paint'
   ) => {
     audioSynth.playClick();
     gameState.setStartMenuOpen(false);
@@ -148,6 +152,34 @@ export const Taskbar: React.FC = () => {
         height: 370,
         singleton: true,
       });
+    } else if (app === 'browser') {
+      windowManager.openWindow({
+        appId: 'browser',
+        title: t3.windows.browser,
+        icon: 'browser',
+        width: 580,
+        height: 400,
+        singleton: true,
+      });
+      pipoAI.onBrowserOpened();
+    } else if (app === 'tapes') {
+      windowManager.openWindow({
+        appId: 'tapes',
+        title: t3.windows.tapes,
+        icon: 'tapes',
+        width: 440,
+        height: 340,
+        singleton: true,
+      });
+    } else if (app === 'paint') {
+      windowManager.openWindow({
+        appId: 'paint',
+        title: t3.windows.paint,
+        icon: 'paint',
+        width: 445,
+        height: 350,
+        singleton: true,
+      });
     }
   };
 
@@ -216,6 +248,15 @@ export const Taskbar: React.FC = () => {
               </button>
               <button className="start-item" onClick={() => openQuickApp('chat')}>
                 <RetroIcon kind="chat" size={16} /> {t.taskbar.startMenu.chat}
+              </button>
+              <button className="start-item" onClick={() => openQuickApp('browser')}>
+                <RetroIcon kind="browser" size={16} /> {t3.shortcuts.browser}
+              </button>
+              <button className="start-item" onClick={() => openQuickApp('tapes')}>
+                <RetroIcon kind="tapes" size={16} /> {t3.shortcuts.tapes}
+              </button>
+              <button className="start-item" onClick={() => openQuickApp('paint')}>
+                <RetroIcon kind="paint" size={16} /> {t3.shortcuts.paint}
               </button>
               <button className="start-item" onClick={() => openQuickApp('mines')}>
                 <RetroIcon kind="mines" size={16} /> {t.taskbar.startMenu.mines}

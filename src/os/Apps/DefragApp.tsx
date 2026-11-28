@@ -37,6 +37,7 @@ export const DefragApp: React.FC = () => {
   const handleSectorClick = (idx: number) => {
     if (sectors[idx] !== 'corrupt') return;
     audioSynth.playDefragBeep();
+    audioSynth.playHddSeek();
     const next = [...sectors];
     next[idx] = 'quarantined';
     setSectors(next);

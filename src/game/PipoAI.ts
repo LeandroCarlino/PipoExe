@@ -3,6 +3,7 @@ import { CoreFileKey, PipoMood } from '../os/types';
 import { windowManager } from '../os/WindowManager';
 import { audioSynth } from './AudioSynth';
 import { gameState } from './GameState';
+import { voiceEngine } from './VoiceEngine';
 
 export interface RogueCursorState {
   active: boolean;
@@ -15,6 +16,8 @@ export interface PipoSnapshot {
   visible: boolean;
   x: number;
   y: number;
+  vx: number;
+  vy: number;
   mood: PipoMood;
   facing: 'left' | 'right';
   dialogue: string;
@@ -31,6 +34,8 @@ class PipoAIController {
     visible: false,
     x: 520,
     y: 260,
+    vx: 0,
+    vy: 0,
     mood: 'happy',
     facing: 'left',
     dialogue: '',
@@ -91,6 +96,8 @@ class PipoAIController {
       visible: false,
       x: this.targetX,
       y: this.targetY,
+      vx: 0,
+      vy: 0,
       mood: 'happy',
       facing: 'left',
       dialogue: '',
@@ -147,6 +154,30 @@ class PipoAIController {
       mood: initialMood,
     };
     this.say(greeting, initialMood, 7800);
+    voiceEngine.speak(greeting, {
+      locale: gs.saveData.locale,
+      mood: initialMood,
+      volume: gs.saveData.voiceVolume,
+      enabled: gs.saveData.ttsEnabled,
+      force: true,
+    });
+
+    // In Act I (normal mode), gently open Pipo's Friendship Quiz so player bonds first
+    if (!isNightmare && !gs.quizCompleted) {
+      window.setTimeout(() => {
+        const cur = gameState.getState();
+        if (cur.pipoInstalled && !cur.ending && !cur.quizCompleted) {
+          windowManager.openWindow({
+            appId: 'quiz',
+            title: gameState.t3().windows.quiz,
+            icon: 'quiz',
+            width: 390,
+            height: 315,
+            singleton: true,
+          });
+        }
+      }, 2800);
+    }
   }
 
   public say(text: string, mood?: PipoMood, durationMs = 5600): void {
@@ -302,6 +333,33 @@ class PipoAIController {
     this.say(gameState.t().customize.pipoReact(wpName), 'happy', 4200);
   }
 
+  public onQuizCompleted(color: string, promise: boolean): void {
+    const q = gameState.t3().quiz;
+    this.say(promise ? q.pipoPromiseYes(color) : q.pipoPromiseNo(color), promise ? 'love' : 'confused', 6000);
+  }
+
+  public onBrowserOpened(): void {
+    const gs = gameState.getState();
+    if (!gs.pipoInstalled || gs.ending || gameState.isFrozen()) return;
+    if (gs.phase === 'phase1_friendly') {
+      this.say(gameState.t3().pipoExtras.browserOpenedFriendly, 'happy', 4500);
+    } else {
+      this.say(gameState.t3().pipoExtras.browserOpenedHostile, 'confused', 4800);
+    }
+  }
+
+  public onTapeDecoded(): void {
+    const gs = gameState.getState();
+    if (!gs.pipoInstalled || gs.ending || gameState.isFrozen()) return;
+    this.say(gameState.t3().pipoExtras.tapeDecodedSay, 'angry', 5200);
+  }
+
+  public onPaintShown(): void {
+    const gs = gameState.getState();
+    if (!gs.pipoInstalled || gs.ending || gameState.isFrozen()) return;
+    this.say(gameState.t3().pipoExtras.paintShownSay, 'love', 4600);
+  }
+
   public onKonamiCode(): void {
     const gs = gameState.getState();
     if (!gs.pipoInstalled) {
@@ -314,20 +372,32 @@ class PipoAIController {
 
   public onCoreDeleted(coreKey: CoreFileKey, deletedCount: number): void {
     const p = gameState.t().pipo;
+    const gs = gameState.getState();
+    const speakLine = (line: string, mood: PipoMood) => {
+      this.say(line, mood, 6200);
+      voiceEngine.speak(line, {
+        locale: gs.saveData.locale,
+        mood,
+        volume: gs.saveData.voiceVolume,
+        enabled: gs.saveData.ttsEnabled,
+        force: true,
+      });
+    };
+
     if (deletedCount >= 3) {
-      this.say(p.coreAllDeleted, 'sad', 6000);
+      speakLine(p.coreAllDeleted, 'sad');
       return;
     }
 
     if (coreKey === 'corazon') {
-      this.say(p.coreCorazon, 'angry', 6200);
+      speakLine(p.coreCorazon, 'angry');
       this.spawnPopupAttack();
     } else if (coreKey === 'memoria') {
-      this.say(p.coreMemoria, 'glitch', 6500);
+      speakLine(p.coreMemoria, 'glitch');
       this.spawnCloneAttack();
       this.spawnPopupAttack();
     } else if (coreKey === 'voz') {
-      this.say(p.coreVoz, 'glitch', 5500);
+      speakLine(p.coreVoz, 'glitch');
     }
   }
 
@@ -551,6 +621,8 @@ class PipoAIController {
 
     let x = this.state.x;
     let y = this.state.y;
+    let vx = 0;
+    let vy = 0;
     let facing = this.state.facing;
     let hijackingWindowId = this.state.hijackingWindowId;
     let rogueCursor = this.state.rogueCursor;
@@ -619,8 +691,10 @@ class PipoAIController {
       const speed = gs.phase === 'phase4_boss' ? 0.13 : gs.phase === 'phase3_panic' ? 0.095 : 0.06;
       const dx = this.targetX - x;
       const dy = this.targetY - y;
-      x += dx * speed;
-      y += dy * speed;
+      vx = dx * speed;
+      vy = dy * speed;
+      x += vx;
+      y += vy;
       if (Math.abs(dx) > 4) {
         facing = dx < 0 ? 'left' : 'right';
       }
@@ -647,13 +721,25 @@ class PipoAIController {
         } else if (gs.phase === 'phase4_boss') {
           if (!gs.fakeShutdownUsed && gs.controlPercent >= 62 && Math.random() < 0.32) {
             if (gameState.triggerFakeShutdown()) {
+              audioSynth.playCrtPowerOff();
               this.say(gameState.t().pipo.fakeShutdownSay, 'glitch', 4800);
             }
-          } else if (roll < 0.24) this.spawnPopupAttack();
-          else if (roll < 0.46) this.startWindowHijack();
-          else if (roll < 0.66 && now >= this.nextRogueAt && this.startRogueCursorAttack()) {
+          } else if (roll < 0.16 && windowManager.dropWindowsWithGravity() > 0) {
+            audioSynth.playWindowThud();
+            gameState.triggerScreenShake('heavy');
+            this.say(gameState.t3().pipoExtras.gravityDropSay, 'glitch', 4200);
+          } else if (roll < 0.3 && !gs.saveData.reduceGlitch) {
+            const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
+            const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
+            this.targetX = vw * 0.5;
+            this.targetY = vh * 0.45;
+            gameState.triggerGlassKnock();
+            this.say(gameState.t3().pipoExtras.glassKnockSay, 'glitch', 3800);
+          } else if (roll < 0.45) this.spawnPopupAttack();
+          else if (roll < 0.54) this.startWindowHijack();
+          else if (roll < 0.72 && now >= this.nextRogueAt && this.startRogueCursorAttack()) {
             this.nextRogueAt = now + 15000 * nightmareMult;
-          } else if (roll < 0.82) this.spawnCloneAttack();
+          } else if (roll < 0.86) this.spawnCloneAttack();
           else if (now >= this.nextInvertAt) {
             gameState.triggerInvertedCursor(4200);
             this.say(gameState.t().pipo.invertCursorSay, 'glitch', 4200);
@@ -679,6 +765,8 @@ class PipoAIController {
       ...this.state,
       x,
       y,
+      vx,
+      vy,
       mood,
       facing,
       displayedText,
