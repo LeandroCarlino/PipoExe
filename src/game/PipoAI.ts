@@ -672,8 +672,15 @@ class PipoAIController {
       } else if (now > this.nextWanderAt) {
         const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
         const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
+        const quizWin = windowManager
+          .getWindows()
+          .find((w) => w.appId === 'quiz' && !w.minimized);
         const topWin = windowManager.getTopNonPopupWindow();
-        if (
+        if (quizWin) {
+          // Keep Pipo politely beside the Friendship Quiz so he never blocks answers
+          this.targetX = Math.max(90, vw - 115);
+          this.targetY = Math.max(130, vh - 155);
+        } else if (
           (gs.phase === 'phase3_panic' || gs.phase === 'phase4_boss') &&
           topWin &&
           Math.random() < 0.35

@@ -46,6 +46,10 @@ class WindowManager {
     if (config.singleton) {
       const existing = this.windows.find((w) => w.appId === config.appId && !w.isPopup);
       if (existing) {
+        const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
+        const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
+        existing.x = Math.max(16, Math.min(vw - existing.width - 16, existing.x));
+        existing.y = Math.max(14, Math.min(vh - existing.height - 48, existing.y));
         existing.minimized = false;
         existing.zIndex = ++this.nextZ;
         if (config.props) {
@@ -101,8 +105,8 @@ class WindowManager {
 
     const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
     const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
-    const width = 320;
-    const height = 175;
+    const width = 365;
+    const height = 180;
     const x = Math.max(30, Math.floor(Math.random() * Math.max(60, vw - width - 60)));
     const y = Math.max(30, Math.floor(Math.random() * Math.max(60, vh - height - 90)));
 

@@ -148,7 +148,8 @@ textarea {
 
 .intro-hint-banner {
   position: absolute;
-  top: 12px;
+  top: auto;
+  bottom: 48px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 15;
@@ -158,6 +159,8 @@ textarea {
   padding: 6px 14px;
   font-size: 12px;
   color: #111;
+  max-width: min(540px, 88vw);
+  text-align: center;
 }
 
 .intro-hint-banner code {
@@ -1066,16 +1069,18 @@ textarea {
 }
 
 .pipo-bubble {
-  pointer-events: auto;
+  pointer-events: none;
   position: absolute;
   bottom: 102px;
-  width: 245px;
+  width: 255px;
+  max-width: 78vw;
+  height: auto;
   background: #ffffe1;
   color: #000;
   border: 2px solid #000;
   border-radius: 6px;
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .pipo-bubble.bubble-left {
@@ -1113,6 +1118,7 @@ textarea {
 }
 
 .bubble-close {
+  pointer-events: auto;
   background: var(--win-gray);
   color: #000;
   border: 1px solid #000;
@@ -1126,6 +1132,9 @@ textarea {
   padding: 7px 9px;
   font-size: 12px;
   line-height: 1.35;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Context Menu ---------- */
@@ -3292,17 +3301,21 @@ textarea {
 
 .paint-uv-overlay {
   position: absolute;
-  bottom: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(15, 0, 30, 0.92);
+  bottom: 6px;
+  left: 6px;
+  right: 6px;
+  transform: none;
+  background: rgba(15, 0, 30, 0.94);
   color: #7fffa8;
   border: 2px solid #b388ff;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: bold;
   padding: 4px 8px;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
+  word-break: break-word;
 }
 
 .sticky-hint-area {
@@ -3328,4 +3341,225 @@ textarea {
   padding: 4px 6px;
   font-size: 10px;
   line-height: 1.3;
+}
+
+/* =========================================================
+   PIPO.EXE v3.0.1 — QA Polish, Wrapping & High-Contrast Dark Themes
+   ========================================================= */
+
+.desktop-icon {
+  width: 88px;
+}
+
+.desktop-icon span {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.bsod-box ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.winamp-controls .win98-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.defrag-footer strong {
+  white-space: nowrap;
+}
+
+/* ---------- High-Contrast Theme: Terminal Fósforo Verde (hacker) ---------- */
+
+.theme-hacker .explorer-content,
+.theme-hacker .explorer-sidebar,
+.theme-hacker .pause-group,
+.theme-hacker .win98-tab-panel,
+.theme-hacker .ending-card,
+.theme-hacker .ending-card.unlocked,
+.theme-hacker .help-row,
+.theme-hacker .process-table-wrap,
+.theme-hacker .recycle-list,
+.theme-hacker .customize-box,
+.theme-hacker .mail-list,
+.theme-hacker .mail-reader,
+.theme-hacker .mail-headers,
+.theme-hacker .chat-log,
+.theme-hacker .tapes-list,
+.theme-hacker .tapes-transcript,
+.theme-hacker .installer-banner,
+.theme-hacker .quiz-header,
+.theme-hacker .defrag-footer,
+.theme-hacker .best-time-pill,
+.theme-hacker .cores-pill,
+.theme-hacker .taskbar-tray,
+.theme-hacker .freeze-panel,
+.theme-hacker .mail-read-pill {
+  background: #071409;
+  color: #88ffaa;
+  border-color: #1f5c2e;
+}
+
+.theme-hacker .win98-tab {
+  background: #0d2111;
+  color: #6bd48a;
+}
+
+.theme-hacker .win98-tab.active {
+  background: #135224;
+  color: #ffffff;
+  border-bottom-color: #135224;
+}
+
+.theme-hacker .pause-group-title,
+.theme-hacker .status-msg,
+.theme-hacker .file-item,
+.theme-hacker .sidebar-item,
+.theme-hacker .sidebar-title,
+.theme-hacker .customize-opt,
+.theme-hacker .customize-box-title,
+.theme-hacker .help-desc,
+.theme-hacker .mail-row,
+.theme-hacker .mail-body,
+.theme-hacker .mail-subject-big,
+.theme-hacker .tape-row,
+.theme-hacker .process-table td,
+.theme-hacker .process-table th,
+.theme-hacker .tray-clock-btn,
+.theme-hacker .freeze-hint,
+.theme-hacker .recycle-tip,
+.theme-hacker .ending-card p,
+.theme-hacker .ending-card-head {
+  color: #88ffaa;
+}
+
+.theme-hacker .sidebar-item:hover,
+.theme-hacker .customize-opt:hover {
+  background: #12361b;
+}
+
+.theme-hacker .taskbar-win-btn.active,
+.theme-hacker .primary-install-btn,
+.theme-hacker .win98-btn.locale-active,
+.theme-hacker .sidebar-item.active,
+.theme-hacker .file-item.selected,
+.theme-hacker .customize-opt.active,
+.theme-hacker .mail-row.active,
+.theme-hacker .tape-row.active {
+  background: #135224 !important;
+  color: #ffffff !important;
+}
+
+.theme-hacker .win98-input {
+  background: #040d06;
+  color: #88ffaa;
+}
+
+/* ---------- High-Contrast Theme: Monitor Ámbar 1989 (amber_crt) ---------- */
+
+.theme-amber_crt .explorer-content,
+.theme-amber_crt .explorer-sidebar,
+.theme-amber_crt .pause-group,
+.theme-amber_crt .win98-tab-panel,
+.theme-amber_crt .ending-card,
+.theme-amber_crt .ending-card.unlocked,
+.theme-amber_crt .help-row,
+.theme-amber_crt .process-table-wrap,
+.theme-amber_crt .recycle-list,
+.theme-amber_crt .customize-box,
+.theme-amber_crt .mail-list,
+.theme-amber_crt .mail-reader,
+.theme-amber_crt .mail-headers,
+.theme-amber_crt .chat-log,
+.theme-amber_crt .tapes-list,
+.theme-amber_crt .tapes-transcript,
+.theme-amber_crt .installer-banner,
+.theme-amber_crt .quiz-header,
+.theme-amber_crt .defrag-footer,
+.theme-amber_crt .best-time-pill,
+.theme-amber_crt .cores-pill,
+.theme-amber_crt .taskbar-tray,
+.theme-amber_crt .freeze-panel,
+.theme-amber_crt .mail-read-pill {
+  background: #1b1206;
+  color: #ffcc80;
+  border-color: #7a4b12;
+}
+
+.theme-amber_crt .win98-tab {
+  background: #2b1d0a;
+  color: #e0a958;
+}
+
+.theme-amber_crt .win98-tab.active {
+  background: #8c4b00;
+  color: #ffffff;
+  border-bottom-color: #8c4b00;
+}
+
+.theme-amber_crt .pause-group-title,
+.theme-amber_crt .status-msg,
+.theme-amber_crt .file-item,
+.theme-amber_crt .sidebar-item,
+.theme-amber_crt .sidebar-title,
+.theme-amber_crt .customize-opt,
+.theme-amber_crt .customize-box-title,
+.theme-amber_crt .help-desc,
+.theme-amber_crt .mail-row,
+.theme-amber_crt .mail-body,
+.theme-amber_crt .mail-subject-big,
+.theme-amber_crt .tape-row,
+.theme-amber_crt .process-table td,
+.theme-amber_crt .process-table th,
+.theme-amber_crt .tray-clock-btn,
+.theme-amber_crt .freeze-hint,
+.theme-amber_crt .recycle-tip,
+.theme-amber_crt .ending-card p,
+.theme-amber_crt .ending-card-head {
+  color: #ffcc80;
+}
+
+.theme-amber_crt .sidebar-item:hover,
+.theme-amber_crt .customize-opt:hover {
+  background: #402b0f;
+}
+
+.theme-amber_crt .taskbar-win-btn.active,
+.theme-amber_crt .primary-install-btn,
+.theme-amber_crt .win98-btn.locale-active,
+.theme-amber_crt .sidebar-item.active,
+.theme-amber_crt .file-item.selected,
+.theme-amber_crt .customize-opt.active,
+.theme-amber_crt .mail-row.active,
+.theme-amber_crt .tape-row.active {
+  background: #8c4b00 !important;
+  color: #ffffff !important;
+}
+
+.theme-amber_crt .win98-input {
+  background: #120b03;
+  color: #ffcc80;
+}
+
+/* ---------- Final QA Polish (Unlocked Card Heads & Defrag Gap) ---------- */
+
+.theme-hacker .ending-card.unlocked .ending-card-head {
+  color: #ffffff;
+}
+
+.theme-amber_crt .ending-card.unlocked .ending-card-head {
+  color: #ffffff;
+}
+
+.defrag-footer {
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1020px), (max-height: 660px) {
+  .desktop-icon {
+    width: 84px;
+  }
 }
