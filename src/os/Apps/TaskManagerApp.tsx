@@ -39,6 +39,7 @@ export const TaskManagerApp: React.FC = () => {
   const now = Date.now();
   const frozenMs = gameState.getFreezeRemainingMs(now);
   const cooldownMs = gameState.getFreezeCooldownMs(now);
+  const freezeDurationLabel = gameState.getFreezeDurationSeconds().toFixed(1);
   const isFrozen = frozenMs > 0;
   const canFreeze = gs.pipoInstalled && !gs.ending && cooldownMs === 0;
   const currentCpu = cpuHistory[cpuHistory.length - 1] ?? 10;
@@ -111,7 +112,7 @@ export const TaskManagerApp: React.FC = () => {
             disabled={!canFreeze}
             onClick={handleFreeze}
           >
-            {tm.freezeBtn}
+            {tm.freezeBtn(freezeDurationLabel)}
           </button>
           <p className="freeze-hint">{tm.freezeHint}</p>
         </div>

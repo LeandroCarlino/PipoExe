@@ -39,6 +39,15 @@ export function syncBrowserTab(
   } else if (ending === 'secret') {
     title = tab.secret;
     iconUrl = makeFaviconSvg('#ffb3d9', '#ff3377', false, true);
+  } else if (ending === 'floppy') {
+    title = tab.floppy;
+    iconUrl = makeFaviconSvg('#66e0ff', '#000');
+  } else if (ending === 'format') {
+    title = tab.format;
+    iconUrl = makeFaviconSvg('#222', '#ff5252', true);
+  } else if (ending === 'repair') {
+    title = tab.repair;
+    iconUrl = makeFaviconSvg('#7fffa8', '#000080');
   } else if (isFrozen) {
     title = tab.frozen;
     iconUrl = makeFaviconSvg('#a6e9ff', '#005b82');

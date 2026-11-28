@@ -43,6 +43,7 @@ export const PipoSprite: React.FC = () => {
   const isGlitch = pipo.mood === 'glitch' && !reduceGlitch;
   const isAngry = pipo.mood === 'angry';
   const isFrozen = pipo.mood === 'frozen';
+  const isDancing = gameState.isPipoDancing();
 
   // Keep speech bubble inside viewport
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
@@ -82,7 +83,9 @@ export const PipoSprite: React.FC = () => {
       )}
 
       <div
-        className={`pipo-actor mood-${pipo.mood} ${isGlitch ? 'pipo-glitch-anim' : ''}`}
+        className={`pipo-actor mood-${pipo.mood} ${isGlitch ? 'pipo-glitch-anim' : ''} ${
+          isDancing ? 'pipo-dance-anim' : ''
+        }`}
         style={{
           left: `${Math.round(pipo.x)}px`,
           top: `${Math.round(pipo.y + pipo.bobOffset)}px`,
@@ -344,6 +347,17 @@ export const PipoSprite: React.FC = () => {
                   strokeLinecap="round"
                 />
               </>
+            )}
+
+            {/* Cool 90s Pixel Sunglasses (Konami Code Easter Egg) */}
+            {gs.coolPipoMode && (
+              <g>
+                <rect x="27" y="40" width="16" height="9" rx="1" fill="#111" stroke="#fff" strokeWidth="1.2" />
+                <rect x="51" y="40" width="16" height="9" rx="1" fill="#111" stroke="#fff" strokeWidth="1.2" />
+                <line x1="43" y1="43" x2="51" y2="43" stroke="#fff" strokeWidth="2" />
+                <line x1="29" y1="42" x2="34" y2="42" stroke="#05d9e8" strokeWidth="1.6" />
+                <line x1="53" y1="42" x2="58" y2="42" stroke="#05d9e8" strokeWidth="1.6" />
+              </g>
             )}
 
             {/* Status LEDs */}

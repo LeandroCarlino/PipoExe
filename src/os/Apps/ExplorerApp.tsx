@@ -47,11 +47,17 @@ export const ExplorerApp: React.FC<ExplorerAppProps> = ({
   const selectedNode = items.find((n) => n.id === selectedId) ?? null;
 
   const quickFolders = [
-    { label: te.quickFolders.pc, path: 'C:\\' },
-    { label: te.quickFolders.desktop, path: 'C:\\Escritorio' },
-    { label: te.quickFolders.docs, path: 'C:\\Mis Documentos' },
-    { label: te.quickFolders.backup, path: 'C:\\Mis Documentos\\Respaldo' },
-    { label: te.quickFolders.system, path: 'C:\\Sistema' },
+    { label: te.quickFolders.pc, path: 'C:\\', icon: 'pc' as const },
+    { label: te.quickFolders.desktop, path: 'C:\\Escritorio', icon: 'folder' as const },
+    { label: te.quickFolders.docs, path: 'C:\\Mis Documentos', icon: 'folder' as const },
+    { label: te.quickFolders.photos, path: 'C:\\Mis Documentos\\Fotos', icon: 'image' as const },
+    { label: te.quickFolders.backup, path: 'C:\\Mis Documentos\\Respaldo', icon: 'folder' as const },
+    {
+      label: te.quickFolders.system,
+      path: 'C:\\Sistema',
+      icon: fileSystem.isSystemUnlocked() ? ('folder' as const) : ('folder_locked' as const),
+    },
+    { label: te.quickFolders.floppy, path: 'A:\\', icon: 'floppy' as const },
   ];
 
   const navigate = (nextPath: string) => {
@@ -66,7 +72,7 @@ export const ExplorerApp: React.FC<ExplorerAppProps> = ({
   };
 
   const goUp = () => {
-    if (currentPath === 'C:\\') return;
+    if (currentPath === 'C:\\' || currentPath === 'A:\\') return;
     const parts = currentPath.split('\\');
     if (parts.length <= 2) {
       navigate('C:\\');
@@ -90,7 +96,24 @@ export const ExplorerApp: React.FC<ExplorerAppProps> = ({
       }
       return;
     }
-    if (node.type === 'text' || node.type === 'secret' || node.type === 'clone') {
+    if (node.type === 'image') {
+      windowManager.openWindow({
+        appId: 'imgview',
+        title: t.windows.imgview(node.name),
+        icon: 'image',
+        width: 520,
+        height: 410,
+        props: { imageNodeId: node.id },
+      });
+      pipoAI.onImageOpened(node.id);
+      return;
+    }
+    if (
+      node.type === 'text' ||
+      node.type === 'secret' ||
+      node.type === 'clone' ||
+      node.type === 'patch'
+    ) {
       windowManager.openWindow({
         appId: 'notepad',
         title: t.windows.notepadFile(node.name),
@@ -177,10 +200,24 @@ export const ExplorerApp: React.FC<ExplorerAppProps> = ({
     handleDeleteSelected();
   };
 
+  const handleFloppyTransfer = () => {
+    if (!gs.pipoInstalled) {
+      audioSynth.playError();
+      setDeleteFeedback(te.floppyNotInstalled);
+      return;
+    }
+    audioSynth.playDefragBeep();
+    gameState.triggerFloppyEnding();
+  };
+
   return (
     <div className="explorer-app" tabIndex={0} onKeyDown={handleKeyDown}>
       <div className="win98-toolbar">
-        <button className="win98-btn" onClick={goUp} disabled={currentPath === 'C:\\'}>
+        <button
+          className="win98-btn"
+          onClick={goUp}
+          disabled={currentPath === 'C:\\' || currentPath === 'A:\\'}
+        >
           {te.up}
         </button>
         <div className="explorer-address">
@@ -214,22 +251,22 @@ export const ExplorerApp: React.FC<ExplorerAppProps> = ({
               className={`sidebar-item ${currentPath === f.path ? 'active' : ''}`}
               onClick={() => navigate(f.path)}
             >
-              <RetroIcon
-                kind={
-                  f.path === 'C:\\'
-                    ? 'pc'
-                    : f.path === 'C:\\Sistema' && !fileSystem.isSystemUnlocked()
-                    ? 'folder_locked'
-                    : 'folder'
-                }
-                size={16}
-              />
+              <RetroIcon kind={f.icon} size={16} />
               <span>{f.label}</span>
             </button>
           ))}
         </aside>
 
         <section className="explorer-content">
+          {currentPath === 'A:\\' && (
+            <div className="floppy-action-bar">
+              <span>{te.floppyBanner}</span>
+              <button className="win98-btn primary-install-btn" onClick={handleFloppyTransfer}>
+                {te.floppyTransferBtn}
+              </button>
+            </div>
+          )}
+
           {systemLocked ? (
             <form className="lock-panel" onSubmit={handleUnlock}>
               <RetroIcon kind="folder_locked" size={44} />

@@ -1,6 +1,15 @@
 import { getTranslations, TranslationPack } from '../i18n/translations';
-import { fileSystem } from '../os/FileSystem';
-import { CoreFileKey, EndingId, GamePhase, Locale, SaveData } from '../os/types';
+import { fileSystem, NG_PLUS_PASSWORDS } from '../os/FileSystem';
+import {
+  AchievementId,
+  CoreFileKey,
+  EndingId,
+  GamePhase,
+  Locale,
+  SaveData,
+  ThemeId,
+  WallpaperId,
+} from '../os/types';
 import { windowManager } from '../os/WindowManager';
 import { audioSynth } from './AudioSynth';
 import { saveManager } from './SaveManager';
@@ -27,22 +36,41 @@ export interface GameSnapshot {
   docsExplored: boolean;
   fakeShutdownStage: 'none' | 'shutting_down' | 'prank';
   fakeShutdownUsed: boolean;
+  // v2.0.0 additions
+  activePassword: string;
+  usedFreezeThisRun: boolean;
+  defragCompleted: boolean;
+  minesWon: boolean;
+  loreEmailsRead: string[];
+  coolPipoMode: boolean;
+  pipoDancingUntil: number;
+  screenFlippedUntil: number;
+  achievementToast: AchievementId | null;
+  y2kOpen: boolean;
+}
+
+function pickPasswordForRun(runsCompleted: number): string {
+  if (runsCompleted <= 0) return 'AMIGO98';
+  return NG_PLUS_PASSWORDS[runsCompleted % NG_PLUS_PASSWORDS.length];
 }
 
 class GameStateStore {
   private state: GameSnapshot;
   private listeners = new Set<() => void>();
   private alertTimer: number | null = null;
+  private achTimer: number | null = null;
   private phase1Elapsed = 0;
 
   constructor() {
     const saved = saveManager.getData();
+    const pw = pickPasswordForRun(saved.runsCompleted);
     audioSynth.setVolumes(saved.sfxVolume, saved.voiceVolume);
     fileSystem.setLocale(saved.locale);
-    this.state = this.createInitialState(saved);
+    fileSystem.reset(pw);
+    this.state = this.createInitialState(saved, pw);
   }
 
-  private createInitialState(saved: SaveData): GameSnapshot {
+  private createInitialState(saved: SaveData, activePassword: string): GameSnapshot {
     return {
       phase: 'desktop_idle',
       pipoInstalled: false,
@@ -65,6 +93,16 @@ class GameStateStore {
       docsExplored: false,
       fakeShutdownStage: 'none',
       fakeShutdownUsed: false,
+      activePassword,
+      usedFreezeThisRun: false,
+      defragCompleted: false,
+      minesWon: false,
+      loreEmailsRead: [],
+      coolPipoMode: false,
+      pipoDancingUntil: 0,
+      screenFlippedUntil: 0,
+      achievementToast: null,
+      y2kOpen: false,
     };
   }
 
@@ -81,6 +119,14 @@ class GameStateStore {
     return this.state;
   }
 
+  public getLocale(): Locale {
+    return this.state.saveData.locale;
+  }
+
+  public t(): TranslationPack {
+    return getTranslations(this.state.saveData.locale);
+  }
+
   public isFrozen(now = Date.now()): boolean {
     return now < this.state.frozenUntil;
   }
@@ -93,8 +139,22 @@ class GameStateStore {
     return Math.max(0, this.state.freezeCooldownUntil - now);
   }
 
+  public getFreezeDurationSeconds(): number {
+    return this.state.saveData.nightmareMode ? 3.8 : 6.5;
+  }
+
   public isCursorInverted(now = Date.now()): boolean {
-    return now < this.state.invertedCursorUntil && !this.isFrozen(now) && !this.state.paused;
+    return (
+      now < this.state.invertedCursorUntil && !this.isFrozen(now) && !this.state.paused
+    );
+  }
+
+  public isScreenFlipped(now = Date.now()): boolean {
+    return now < this.state.screenFlippedUntil && !this.state.saveData.reduceGlitch;
+  }
+
+  public isPipoDancing(now = Date.now()): boolean {
+    return now < this.state.pipoDancingUntil;
   }
 
   public getDeletedCoresCount(): number {
@@ -112,17 +172,26 @@ class GameStateStore {
     }, durationMs);
   }
 
+  public unlockAchievement(id: AchievementId): void {
+    const { saveData, isNew } = saveManager.unlockAchievement(id);
+    if (!isNew) return;
+    audioSynth.playAchievement();
+    this.state = {
+      ...this.state,
+      saveData,
+      achievementToast: id,
+    };
+    this.emit();
+    if (this.achTimer) window.clearTimeout(this.achTimer);
+    this.achTimer = window.setTimeout(() => {
+      this.state = { ...this.state, achievementToast: null };
+      this.emit();
+    }, 4200);
+  }
+
   public setDraggingNode(nodeId: string | null): void {
     this.state = { ...this.state, draggingNodeId: nodeId };
     this.emit();
-  }
-
-  public getLocale(): Locale {
-    return this.state.saveData.locale;
-  }
-
-  public t(): TranslationPack {
-    return getTranslations(this.state.saveData.locale);
   }
 
   public setStartMenuOpen(open: boolean): void {
@@ -131,7 +200,7 @@ class GameStateStore {
       ...this.state,
       startMenuOpen: open,
       pauseModalOpen,
-      paused: open || pauseModalOpen,
+      paused: open || pauseModalOpen || this.state.y2kOpen,
     };
     audioSynth.updateAmbience(
       this.state.controlPercent,
@@ -147,7 +216,7 @@ class GameStateStore {
       ...this.state,
       pauseModalOpen: open,
       startMenuOpen: false,
-      paused: open,
+      paused: open || this.state.y2kOpen,
     };
     audioSynth.updateAmbience(
       this.state.controlPercent,
@@ -158,7 +227,23 @@ class GameStateStore {
     this.emit();
   }
 
+  public setY2kOpen(open: boolean): void {
+    this.state = {
+      ...this.state,
+      y2kOpen: open,
+      paused: open || this.state.pauseModalOpen || this.state.startMenuOpen,
+    };
+    if (open) {
+      this.unlockAchievement('y2k_bug');
+    }
+    this.emit();
+  }
+
   public togglePause(): void {
+    if (this.state.y2kOpen) {
+      this.setY2kOpen(false);
+      return;
+    }
     if (this.state.startMenuOpen) {
       this.setStartMenuOpen(false);
       return;
@@ -167,7 +252,16 @@ class GameStateStore {
   }
 
   public updateSettings(
-    partial: Partial<Pick<SaveData, 'sfxVolume' | 'voiceVolume' | 'reduceGlitch' | 'locale'>>
+    partial: Partial<{
+      sfxVolume: number;
+      voiceVolume: number;
+      reduceGlitch: boolean;
+      locale: Locale;
+      wallpaper: WallpaperId;
+      theme: ThemeId;
+      nightmareMode: boolean;
+      speedrunMode: boolean;
+    }>
   ): void {
     const prevLocale = this.state.saveData.locale;
     const updated = saveManager.updateSettings(partial);
@@ -185,11 +279,12 @@ class GameStateStore {
     if (this.state.pipoInstalled) return;
     audioSynth.playStartup();
     this.phase1Elapsed = 0;
+    const isNightmare = this.state.saveData.nightmareMode;
     this.state = {
       ...this.state,
       pipoInstalled: true,
-      phase: 'phase1_friendly',
-      controlPercent: 4,
+      phase: isNightmare ? 'phase2_suspicious' : 'phase1_friendly',
+      controlPercent: isNightmare ? 18 : 4,
     };
     this.emit();
   }
@@ -277,15 +372,17 @@ class GameStateStore {
     if (!this.state.pipoInstalled || this.state.ending) return false;
     if (now < this.state.freezeCooldownUntil) return false;
 
+    const secs = this.getFreezeDurationSeconds();
     audioSynth.playFreeze();
     this.state = {
       ...this.state,
-      frozenUntil: now + 6500,
+      frozenUntil: now + secs * 1000,
       freezeCooldownUntil: now + 15000,
       invertedCursorUntil: 0,
       lastUnfrozenAnnounced: false,
+      usedFreezeThisRun: true,
     };
-    this.showSystemAlert(this.t().alerts.pipoFrozen);
+    this.showSystemAlert(this.t().alerts.pipoFrozen(secs.toFixed(1)));
     this.emit();
     return true;
   }
@@ -307,6 +404,69 @@ class GameStateStore {
   public markDocsExplored(): void {
     if (this.state.docsExplored) return;
     this.state = { ...this.state, docsExplored: true };
+    this.emit();
+  }
+
+  public markEmailRead(emailId: string): void {
+    if (emailId === 'mail_pipo_forged') return;
+    if (this.state.loreEmailsRead.includes(emailId)) return;
+    const next = [...this.state.loreEmailsRead, emailId];
+    this.state = { ...this.state, loreEmailsRead: next };
+    this.emit();
+    if (next.length >= 4) {
+      this.unlockAchievement('read_lore');
+    }
+  }
+
+  public onMinesweeperWon(): void {
+    audioSynth.playPopup();
+    const reduced = Math.max(0, this.state.controlPercent - 20);
+    this.state = {
+      ...this.state,
+      minesWon: true,
+      controlPercent: reduced,
+    };
+    this.showSystemAlert(this.t().alerts.minesWonAlert);
+    this.unlockAchievement('mines_winner');
+    this.emit();
+  }
+
+  public onDefragSectorCleared(): void {
+    const reduced = Math.max(0, this.state.controlPercent - 2);
+    this.state = { ...this.state, controlPercent: reduced };
+    this.emit();
+  }
+
+  public onDefragCompleted(): void {
+    audioSynth.playAchievement();
+    const reduced = Math.max(0, this.state.controlPercent - 12);
+    this.state = {
+      ...this.state,
+      defragCompleted: true,
+      controlPercent: reduced,
+    };
+    this.showSystemAlert(this.t().alerts.defragDoneAlert, 4800);
+    this.emit();
+  }
+
+  public activateKonamiCoolMode(): void {
+    audioSynth.playCoolSynth();
+    this.state = { ...this.state, coolPipoMode: true };
+    this.showSystemAlert(this.t().alerts.konamiAlert);
+    this.unlockAchievement('konami_cool');
+    this.emit();
+  }
+
+  public triggerPipoDance(durationMs = 4200): void {
+    audioSynth.playCoolSynth();
+    this.state = { ...this.state, pipoDancingUntil: Date.now() + durationMs };
+    this.emit();
+  }
+
+  public triggerScreenFlip(durationMs = 3200): void {
+    if (this.state.saveData.reduceGlitch) return;
+    audioSynth.playHijack();
+    this.state = { ...this.state, screenFlippedUntil: Date.now() + durationMs };
     this.emit();
   }
 
@@ -358,17 +518,21 @@ class GameStateStore {
     this.emit();
   }
 
-  public triggerGoodEnding(): void {
+  private finalizeEnding(
+    ending: EndingId,
+    phase: GamePhase,
+    controlPercent: number
+  ): void {
     if (this.state.ending) return;
     windowManager.closeAllPopups();
-    audioSynth.playGoodEnding();
-    const saveData = saveManager.unlockEnding('good');
+    const saveData = saveManager.recordEnding(ending, this.state.elapsedSeconds);
     this.state = {
       ...this.state,
-      phase: 'ending_good',
-      ending: 'good',
-      controlPercent: 0,
+      phase,
+      ending,
+      controlPercent,
       invertedCursorUntil: 0,
+      screenFlippedUntil: 0,
       paused: false,
       startMenuOpen: false,
       pauseModalOpen: false,
@@ -376,57 +540,71 @@ class GameStateStore {
     };
     audioSynth.updateAmbience(0, false, false, true);
     this.emit();
+
+    // Check ending-based achievements
+    if (ending !== 'bad') {
+      this.unlockAchievement('first_win');
+      if (!this.state.usedFreezeThisRun && this.state.pipoInstalled) {
+        this.unlockAchievement('no_freeze');
+      }
+      if (saveData.nightmareMode) {
+        this.unlockAchievement('nightmare_survivor');
+      }
+    }
+    if (saveData.unlockedEndings.length >= 6) {
+      this.unlockAchievement('all_endings');
+    }
+  }
+
+  public triggerGoodEnding(): void {
+    if (this.state.ending) return;
+    audioSynth.playGoodEnding();
+    this.finalizeEnding('good', 'ending_good', 0);
   }
 
   public triggerBadEnding(): void {
     if (this.state.ending) return;
-    windowManager.closeAllPopups();
     audioSynth.playBsod();
-    const saveData = saveManager.unlockEnding('bad');
     this.state = {
       ...this.state,
-      phase: 'ending_bad',
-      ending: 'bad',
-      controlPercent: 100,
-      invertedCursorUntil: 0,
-      paused: false,
-      startMenuOpen: false,
-      pauseModalOpen: false,
       shakeTick: this.state.shakeTick + 1,
       shakeIntensity: 'heavy',
-      saveData,
     };
-    audioSynth.updateAmbience(0, false, false, true);
-    this.emit();
+    this.finalizeEnding('bad', 'ending_bad', 100);
   }
 
   public triggerSecretEnding(): void {
     if (this.state.ending) return;
-    windowManager.closeAllPopups();
     audioSynth.playSecretEnding();
-    const saveData = saveManager.unlockEnding('secret');
-    this.state = {
-      ...this.state,
-      phase: 'ending_secret',
-      ending: 'secret',
-      controlPercent: 0,
-      invertedCursorUntil: 0,
-      paused: false,
-      startMenuOpen: false,
-      pauseModalOpen: false,
-      saveData,
-    };
-    audioSynth.updateAmbience(0, false, false, true);
-    this.emit();
+    this.finalizeEnding('secret', 'ending_secret', 0);
+  }
+
+  public triggerFloppyEnding(): void {
+    if (this.state.ending) return;
+    audioSynth.playSecretEnding();
+    this.finalizeEnding('floppy', 'ending_floppy', 0);
+  }
+
+  public triggerFormatEnding(): void {
+    if (this.state.ending) return;
+    audioSynth.playGoodEnding();
+    this.finalizeEnding('format', 'ending_format', 0);
+  }
+
+  public triggerRepairEnding(): void {
+    if (this.state.ending) return;
+    audioSynth.playSecretEnding();
+    this.finalizeEnding('repair', 'ending_repair', 0);
   }
 
   public resetGame(): void {
     const saved = saveManager.getData();
+    const pw = pickPasswordForRun(saved.runsCompleted);
     fileSystem.setLocale(saved.locale);
-    fileSystem.reset();
+    fileSystem.reset(pw);
     windowManager.reset();
     this.phase1Elapsed = 0;
-    this.state = this.createInitialState(saved);
+    this.state = this.createInitialState(saved, pw);
     audioSynth.updateAmbience(0, false, false, true);
     this.emit();
   }
@@ -460,14 +638,13 @@ class GameStateStore {
       return { justUnfroze, autoEscalated };
     }
 
-    let nextElapsed = this.state.elapsedSeconds + dtSeconds;
+    const nextElapsed = this.state.elapsedSeconds + dtSeconds;
     let nextPhase = this.state.phase;
     let nextControl = this.state.controlPercent;
 
     if (nextPhase === 'phase1_friendly') {
       this.phase1Elapsed += dtSeconds;
       nextControl = Math.min(9, nextControl + dtSeconds * 0.14);
-      // Gentle transition after ~32s if player hasn't provoked Pipo yet
       if (this.phase1Elapsed >= 32) {
         nextPhase = 'phase2_suspicious';
         nextControl = Math.max(nextControl, 14);
@@ -477,13 +654,14 @@ class GameStateStore {
       const clones = fileSystem.getActiveClonesCount();
       const popups = windowManager.getWindows().filter((w) => w.isPopup).length;
 
-      let baseRate = 0.42;
-      if (nextPhase === 'phase2_suspicious') baseRate = 0.42;
-      if (nextPhase === 'phase3_panic') baseRate = 0.72;
-      if (nextPhase === 'phase4_boss') baseRate = 1.05;
+      let baseRate = 0.4;
+      if (nextPhase === 'phase2_suspicious') baseRate = 0.4;
+      if (nextPhase === 'phase3_panic') baseRate = 0.68;
+      if (nextPhase === 'phase4_boss') baseRate = 1.0;
 
-      const extra = clones * 0.24 + popups * 0.14;
-      nextControl = Math.min(100, nextControl + (baseRate + extra) * dtSeconds);
+      const nightmareMult = this.state.saveData.nightmareMode ? 1.45 : 1.0;
+      const extra = clones * 0.22 + popups * 0.13;
+      nextControl = Math.min(100, nextControl + (baseRate * nightmareMult + extra) * dtSeconds);
 
       if (nextPhase === 'phase2_suspicious' && nextControl >= 48) {
         nextPhase = 'phase3_panic';

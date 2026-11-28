@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { audioSynth } from '../game/AudioSynth';
 import { gameState } from '../game/GameState';
 import { pipoAI } from '../game/PipoAI';
-import { EndingId, Locale } from '../os/types';
+import { AchievementId, EndingId, Locale } from '../os/types';
 
 const LOCALES: { id: Locale; flag: string; label: string }[] = [
   { id: 'es', flag: '🇪🇸', label: 'Español' },
@@ -10,8 +10,28 @@ const LOCALES: { id: Locale; flag: string; label: string }[] = [
   { id: 'pt-BR', flag: '🇧🇷', label: 'Português (BR)' },
 ];
 
+const ALL_ENDINGS: EndingId[] = ['good', 'bad', 'secret', 'floppy', 'format', 'repair'];
+const ALL_ACHIEVEMENTS: AchievementId[] = [
+  'first_win',
+  'all_endings',
+  'no_freeze',
+  'read_lore',
+  'mines_winner',
+  'konami_cool',
+  'y2k_bug',
+  'nightmare_survivor',
+];
+
+function formatBestTime(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = (sec % 60).toFixed(1).padStart(4, '0');
+  return `${m}m ${s}s`;
+}
+
 export const PauseMenu: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'options' | 'endings' | 'help'>('options');
+  const [activeTab, setActiveTab] = useState<'options' | 'endings' | 'achievements' | 'help'>(
+    'options'
+  );
   const [confirmRestart, setConfirmRestart] = useState(false);
   const [, setTick] = useState(0);
 
@@ -81,7 +101,16 @@ export const PauseMenu: React.FC = () => {
                 setActiveTab('endings');
               }}
             >
-              ★ {t.tabEndings} ({gs.saveData.unlockedEndings.length}/3)
+              ★ {t.tabEndings} ({gs.saveData.unlockedEndings.length}/6)
+            </button>
+            <button
+              className={`win98-tab ${activeTab === 'achievements' ? 'active' : ''}`}
+              onClick={() => {
+                audioSynth.playClick();
+                setActiveTab('achievements');
+              }}
+            >
+              🏆 {t.tabAchievements} ({gs.saveData.achievements.length}/8)
             </button>
             <button
               className={`win98-tab ${activeTab === 'help' ? 'active' : ''}`}
@@ -153,6 +182,37 @@ export const PauseMenu: React.FC = () => {
                   </div>
                 </div>
 
+                <div className="pause-group">
+                  <div className="pause-group-title">{t.modesTitle}</div>
+                  <label className="pause-check-row">
+                    <input
+                      type="checkbox"
+                      checked={gs.saveData.nightmareMode}
+                      onChange={(e) =>
+                        gameState.updateSettings({ nightmareMode: e.target.checked })
+                      }
+                    />
+                    <span>
+                      <strong>{t.nightmareMode}</strong> — {t.nightmareDesc}
+                    </span>
+                  </label>
+                  <label className="pause-check-row">
+                    <input
+                      type="checkbox"
+                      checked={gs.saveData.speedrunMode}
+                      onChange={(e) =>
+                        gameState.updateSettings({ speedrunMode: e.target.checked })
+                      }
+                    />
+                    <span>{t.speedrunMode}</span>
+                  </label>
+                  {gs.saveData.bestTimeSeconds !== null && (
+                    <div className="best-time-pill">
+                      {t.bestTime(formatBestTime(gs.saveData.bestTimeSeconds))}
+                    </div>
+                  )}
+                </div>
+
                 <label className="pause-check-row">
                   <input
                     type="checkbox"
@@ -171,7 +231,7 @@ export const PauseMenu: React.FC = () => {
                 <div className="pause-group-title">
                   {t.endingsHeader(gs.saveData.unlockedEndings.length)}
                 </div>
-                {(['good', 'bad', 'secret'] as EndingId[]).map((id) => {
+                {ALL_ENDINGS.map((id) => {
                   const unlocked = gs.saveData.unlockedEndings.includes(id);
                   return (
                     <div key={id} className={`ending-card ${unlocked ? 'unlocked' : ''}`}>
@@ -180,6 +240,26 @@ export const PauseMenu: React.FC = () => {
                         <strong>{unlocked ? t.endingNames[id] : t.lockedEnding}</strong>
                       </div>
                       <p>{unlocked ? t.endingDescs[id] : t.endingHints[id]}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {activeTab === 'achievements' && (
+              <div className="pause-endings-stack">
+                <div className="pause-group-title">
+                  {t.achievementsHeader(gs.saveData.achievements.length)}
+                </div>
+                {ALL_ACHIEVEMENTS.map((id) => {
+                  const unlocked = gs.saveData.achievements.includes(id);
+                  return (
+                    <div key={id} className={`ending-card ${unlocked ? 'unlocked' : ''}`}>
+                      <div className="ending-card-head">
+                        <span>{unlocked ? '🏆' : '🔒'}</span>
+                        <strong>{unlocked ? t.achNames[id] : t.lockedAch}</strong>
+                      </div>
+                      <p>{t.achDescs[id]}</p>
                     </div>
                   );
                 })}

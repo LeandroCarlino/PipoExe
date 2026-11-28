@@ -15,6 +15,7 @@ export const CmdApp: React.FC = () => {
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
+  const [awaitingFormatConfirm, setAwaitingFormatConfirm] = useState(false);
   const [lines, setLines] = useState<LogLine[]>(() => {
     const tc = gameState.t().cmd;
     return [
@@ -39,6 +40,19 @@ export const CmdApp: React.FC = () => {
     ]);
   };
 
+  const runFormatSequence = () => {
+    const tc = gameState.t().cmd;
+    tc.formatSteps.forEach((step, idx) => {
+      window.setTimeout(() => {
+        audioSynth.playFormatTick();
+        pushLines([{ text: step, tone: idx === tc.formatSteps.length - 1 ? 'err' : 'warn' }]);
+        if (idx === tc.formatSteps.length - 1) {
+          window.setTimeout(() => gameState.triggerFormatEnding(), 650);
+        }
+      }, idx * 480);
+    });
+  };
+
   const executeCommand = (raw: string) => {
     const cmdLine = raw.trim();
     if (!cmdLine) return;
@@ -50,11 +64,23 @@ export const CmdApp: React.FC = () => {
     pushLines([{ text: `${cwd}> ${cmdLine}` }]);
 
     const tc = gameState.t().cmd;
+    const gs = gameState.getState();
+    const isFrozen = gameState.isFrozen();
+    const lower = cmdLine.toLowerCase();
+
+    if (awaitingFormatConfirm) {
+      setAwaitingFormatConfirm(false);
+      if (lower === 's' || lower === 'y' || lower === 'si' || lower === 'yes') {
+        runFormatSequence();
+        return;
+      }
+      pushLines([{ text: tc.formatCancelled, tone: 'warn' }]);
+      return;
+    }
+
     const parts = cmdLine.split(/\s+/);
     const cmd = parts[0].toLowerCase();
     const arg = parts.slice(1).join(' ');
-    const gs = gameState.getState();
-    const isFrozen = gameState.isFrozen();
 
     if (cmd === 'cls' || cmd === 'clear') {
       setLines([]);
@@ -94,6 +120,7 @@ export const CmdApp: React.FC = () => {
           tone: voz ? 'ok' : 'err',
         },
         { text: tc.statusSysUnlocked(fileSystem.isSystemUnlocked()) },
+        { text: tc.statusDefrag(gs.defragCompleted), tone: gs.defragCompleted ? 'ok' : 'warn' },
       ]);
       return;
     }
@@ -122,9 +149,13 @@ export const CmdApp: React.FC = () => {
       const target = arg.toLowerCase();
       if (!target || target === '\\' || target === 'c:\\') {
         setCwd('C:\\');
+      } else if (target === 'a:' || target === 'a:\\') {
+        setCwd('A:\\');
       } else if (target === '..') {
         const segs = cwd.split('\\');
         setCwd(segs.length <= 2 ? 'C:\\' : segs.slice(0, -1).join('\\'));
+      } else if (target.includes('foto') || target.includes('photo')) {
+        setCwd('C:\\Mis Documentos\\Fotos');
       } else if (target.includes('respaldo') || target.includes('backup')) {
         setCwd('C:\\Mis Documentos\\Respaldo');
       } else if (target.includes('doc')) {
@@ -233,6 +264,56 @@ export const CmdApp: React.FC = () => {
       return;
     }
 
+    // Floppy transfer ending
+    if (lower === 'transfer pipo a:' || lower === 'transfer pipo a') {
+      if (!gs.pipoInstalled) {
+        audioSynth.playError();
+        pushLines([{ text: tc.transferNeedInstall, tone: 'warn' }]);
+        return;
+      }
+      audioSynth.playDefragBeep();
+      pushLines([{ text: tc.transferStarting, tone: 'warn' }]);
+      window.setTimeout(() => {
+        pushLines([{ text: tc.transferDone, tone: 'ok' }]);
+        window.setTimeout(() => gameState.triggerFloppyEnding(), 900);
+      }, 900);
+      return;
+    }
+
+    // Format C: extreme ending
+    if (lower === 'format c:' || lower === 'format c') {
+      audioSynth.playError();
+      setAwaitingFormatConfirm(true);
+      pushLines([{ text: tc.formatConfirmAsk, tone: 'err' }]);
+      return;
+    }
+    if (lower === 'format c: /y' || lower === 'format c /y') {
+      runFormatSequence();
+      return;
+    }
+
+    // LAB-98 Repair True Ending
+    if (lower === 'patch pipo' || lower === 'patch') {
+      if (!gs.pipoInstalled) {
+        audioSynth.playError();
+        pushLines([{ text: tc.patchNeedInstall, tone: 'warn' }]);
+        return;
+      }
+      if (!gs.defragCompleted) {
+        audioSynth.playError();
+        pushLines([{ text: tc.patchNeedDefrag, tone: 'err' }]);
+        return;
+      }
+      audioSynth.playAchievement();
+      pushLines([{ text: tc.patchStarting, tone: 'warn' }]);
+      window.setTimeout(() => {
+        pushLines([{ text: tc.patchDone, tone: 'ok' }]);
+        window.setTimeout(() => gameState.triggerRepairEnding(), 900);
+      }, 850);
+      return;
+    }
+
+    // Secret hug ending
     if (
       cmd === 'abrazo' ||
       cmd === 'abraco' ||
@@ -256,6 +337,45 @@ export const CmdApp: React.FC = () => {
       window.setTimeout(() => {
         gameState.triggerSecretEnding();
       }, 1500);
+      return;
+    }
+
+    // Fun Gags & Easter Eggs
+    if (cmd === 'matrix') {
+      audioSynth.playCoolSynth();
+      pushLines([
+        { text: '01010000 01001001 01010000 01001111 00101110 01000101 01011000 01000101', tone: 'ok' },
+        { text: 'Wake up, Martin... Windows 98 has you.', tone: 'ok' },
+        { text: 'Follow the green CRT pet.', tone: 'ok' },
+      ]);
+      return;
+    }
+    if (cmd === 'coffee' || cmd === 'cafe') {
+      audioSynth.playPopup();
+      pushLines([{ text: tc.gagCoffee, tone: 'warn' }]);
+      return;
+    }
+    if (cmd === 'whoami') {
+      pushLines([{ text: tc.gagWhoami(gs.activePassword), tone: 'ok' }]);
+      return;
+    }
+    if (cmd === 'sudo') {
+      audioSynth.playError();
+      pushLines([{ text: tc.gagSudo, tone: 'warn' }]);
+      return;
+    }
+    if (lower === 'pipo dance' || lower === 'dance' || lower === 'bailar') {
+      if (!gs.pipoInstalled) {
+        gameState.installPipo();
+        pipoAI.activate();
+      }
+      gameState.triggerPipoDance(4500);
+      pushLines([{ text: tc.gagDance, tone: 'pipo' }]);
+      return;
+    }
+    if (cmd === 'flip') {
+      gameState.triggerScreenFlip(3200);
+      pushLines([{ text: tc.gagFlip, tone: 'warn' }]);
       return;
     }
 

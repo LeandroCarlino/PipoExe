@@ -210,26 +210,26 @@ textarea {
 
 .desktop-icons {
   position: absolute;
-  top: 14px;
-  left: 14px;
-  bottom: 48px;
+  top: 10px;
+  left: 10px;
+  bottom: 46px;
   display: flex;
   flex-direction: column;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: 10px 14px;
+  gap: 6px 10px;
   z-index: 5;
 }
 
 .desktop-icon {
-  width: 84px;
+  width: 82px;
   background: transparent;
   border: 1px dotted transparent;
-  padding: 6px 4px;
+  padding: 4px 3px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   color: #fff;
   cursor: pointer;
   text-align: center;
@@ -2192,4 +2192,618 @@ textarea {
 .restart-confirm-group {
   display: flex;
   gap: 6px;
+}
+
+/* =========================================================
+   PIPO.EXE v2.0.0 — Wallpapers, Themes, 6 New Apps & Gags
+   ========================================================= */
+
+/* Wallpapers (when corruption is clean/medium) */
+.os-viewport.corruption-clean.wp-clouds98 {
+  background: linear-gradient(180deg, #5da9e9 0%, #9fd3f7 55%, #dff3ff 100%);
+}
+.os-viewport.corruption-clean.wp-starry98 {
+  background: radial-gradient(circle at 20% 25%, #fff 1px, transparent 1.5px),
+    radial-gradient(circle at 75% 18%, #fff 1.2px, transparent 1.8px),
+    radial-gradient(circle at 45% 65%, #b8e1ff 1px, transparent 1.5px),
+    linear-gradient(180deg, #070b24 0%, #121d4f 100%);
+  background-size: 160px 160px, 210px 210px, 130px 130px, 100% 100%;
+}
+.os-viewport.corruption-clean.wp-vaporwave {
+  background: linear-gradient(180deg, #2b1055 0%, #753a88 45%, #ff6b9d 80%, #ffc371 100%);
+}
+.os-viewport.corruption-clean.wp-matrix {
+  background: repeating-linear-gradient(
+      90deg,
+      rgba(0, 255, 85, 0.05) 0px,
+      rgba(0, 255, 85, 0.05) 1px,
+      transparent 1px,
+      transparent 18px
+    ),
+    #041207;
+}
+.os-viewport.corruption-clean.wp-pipo_pattern {
+  background-color: #0e6f6f;
+  background-image: radial-gradient(rgba(127, 255, 168, 0.25) 3px, transparent 3px);
+  background-size: 28px 28px;
+}
+
+/* OS Themes */
+.theme-hacker {
+  --win-gray: #132215;
+  --win-light: #3ce068;
+  --win-mid: #1d3b22;
+  --win-dark: #0a140b;
+  --win-darker: #020803;
+  --win-blue-1: #073812;
+  --win-blue-2: #12802d;
+}
+.theme-hacker .win98-btn,
+.theme-hacker .win98-window,
+.theme-hacker .win98-taskbar,
+.theme-hacker .win98-start-btn,
+.theme-hacker .taskbar-win-btn,
+.theme-hacker .win98-start-menu,
+.theme-hacker .start-item,
+.theme-hacker .win98-statusbar {
+  color: #88ffaa;
+}
+.theme-y2k_pink {
+  --win-gray: #f4d8e8;
+  --win-light: #ffffff;
+  --win-mid: #fae9f2;
+  --win-dark: #b985a3;
+  --win-darker: #5c2745;
+  --win-blue-1: #b82973;
+  --win-blue-2: #ff77b7;
+}
+.theme-amber_crt {
+  --win-gray: #33230c;
+  --win-light: #ffb74d;
+  --win-mid: #4d3512;
+  --win-dark: #1f1406;
+  --win-darker: #0d0802;
+  --win-blue-1: #7a4200;
+  --win-blue-2: #d98200;
+}
+.theme-amber_crt .win98-btn,
+.theme-amber_crt .win98-window,
+.theme-amber_crt .win98-taskbar,
+.theme-amber_crt .win98-start-btn,
+.theme-amber_crt .taskbar-win-btn,
+.theme-amber_crt .win98-start-menu,
+.theme-amber_crt .start-item,
+.theme-amber_crt .win98-statusbar {
+  color: #ffcc80;
+}
+
+/* Screen flip gag */
+.os-viewport.screen-flipped {
+  transform: rotate(180deg);
+}
+
+/* Dance animation */
+.pipo-dance-anim .pipo-svg {
+  animation: pipoDance 0.35s ease-in-out infinite alternate;
+}
+@keyframes pipoDance {
+  0% { transform: rotate(-12deg) scale(1.04); }
+  100% { transform: rotate(12deg) scale(0.96); }
+}
+
+/* HUD Mode Pills & Achievement Toast */
+.hud-mode-pills {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  display: flex;
+  gap: 8px;
+}
+
+.hud-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: bold;
+  padding: 3px 9px;
+  border: 2px solid #000;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+.hud-nightmare { background: #8b0000; color: #ffdede; }
+.hud-speedrun { background: #111; color: #7fffa8; }
+
+.achievement-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  z-index: 980;
+  background: #000080;
+  color: #ffe640;
+  border: 2px solid #fff;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+  padding: 7px 16px;
+  font-weight: bold;
+  font-size: 12px;
+  animation: toastPop 0.25s ease-out;
+}
+@keyframes toastPop {
+  from { transform: translate(-50%, 14px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+
+.tray-clock-btn {
+  background: transparent;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 0 2px;
+  color: inherit;
+}
+
+/* Floppy bar inside Explorer A:\ */
+.floppy-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #e6f3ff;
+  border: 1px solid #000080;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  color: #000;
+}
+
+/* Mail App */
+.mail-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 4px;
+}
+.mail-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--win-dark);
+}
+.mail-read-pill {
+  margin-left: auto;
+  font-size: 11px;
+  background: #fff;
+  border: 1px solid var(--win-dark);
+  padding: 1px 6px;
+  color: #000;
+}
+.mail-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 205px 1fr;
+  gap: 4px;
+  min-height: 0;
+}
+.mail-list {
+  background: #fff;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.mail-row {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #e5e5e5;
+  padding: 6px 7px;
+  text-align: left;
+  cursor: pointer;
+  color: #111;
+}
+.mail-row.active {
+  background: #000080;
+  color: #fff;
+}
+.mail-row.mail-forged:not(.active) {
+  background: #fff0f4;
+  color: #9b0024;
+}
+.mail-row-subject {
+  display: flex;
+  gap: 5px;
+  font-weight: bold;
+  font-size: 11px;
+}
+.mail-row-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+.forged-badge {
+  background: #ff2a6d;
+  color: #fff;
+  padding: 0 4px;
+  font-weight: bold;
+}
+.mail-reader {
+  background: #fff;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.mail-headers {
+  background: #f3f3f3;
+  color: #111;
+  padding: 7px 9px;
+  border-bottom: 1px solid #ccc;
+  font-size: 11px;
+}
+.mail-subject-big {
+  font-weight: bold;
+  font-size: 12px;
+  margin-top: 3px;
+  color: #000080;
+}
+.mail-body {
+  flex: 1;
+  margin: 0;
+  padding: 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-y: auto;
+  color: #111;
+}
+
+/* Chat App */
+.chat-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 5px;
+  padding: 4px;
+}
+.chat-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chat-status-dot { font-size: 11px; font-weight: bold; }
+.chat-status-dot.status-connected { color: #008a35; }
+.chat-status-dot.status-dialing { color: #b56500; }
+.chat-status-dot.status-disconnected { color: #a00020; }
+.chat-log {
+  flex: 1;
+  background: #fff;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  padding: 8px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.chat-line.tone-sys { color: #006666; }
+.chat-line.tone-user { color: #000080; font-weight: bold; }
+.chat-line.tone-tech { color: #1a5e1a; }
+.chat-line.tone-pipo { color: #c40044; font-weight: bold; }
+.chat-line.tone-err { color: #b00020; background: #ffe8ec; padding: 2px 4px; }
+.chat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* Minesweeper App */
+.mines-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 8px;
+  gap: 8px;
+}
+.mines-hud {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #b5b5b5;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  padding: 4px 8px;
+}
+.mines-counter {
+  background: #000;
+  color: #ff2222;
+  font-family: var(--font-mono);
+  font-weight: bold;
+  padding: 2px 6px;
+}
+.mines-smiley { font-size: 16px; padding: 2px 8px; }
+.mines-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 34px);
+  gap: 2px;
+  background: #808080;
+  padding: 3px;
+  border: 2px solid #404040;
+}
+.mine-cell {
+  width: 34px;
+  height: 34px;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0;
+}
+.mine-cell.hidden {
+  background: #c0c0c0;
+  border-top: 2px solid #fff;
+  border-left: 2px solid #fff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+}
+.mine-cell.revealed {
+  background: #e2e2e2;
+  border: 1px solid #999;
+  color: #000080;
+}
+.mine-cell.mine-boom { background: #ff4d4d; }
+.mines-footer {
+  font-size: 11px;
+  text-align: center;
+}
+.mines-footer.tone-win { color: #007a29; font-weight: bold; }
+.mines-footer.tone-lose { color: #b00020; font-weight: bold; }
+
+/* Defrag App */
+.defrag-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 8px;
+  gap: 8px;
+}
+.defrag-header p { margin: 2px 0 0; font-size: 11px; }
+.defrag-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  background: #111;
+  padding: 8px;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+}
+.defrag-block {
+  border: 1px solid #000;
+  min-height: 22px;
+}
+.block-clean { background: #2ecc71; cursor: default; }
+.block-corrupt {
+  background: #ff2a6d;
+  cursor: pointer;
+  animation: pulseCorrupt 0.8s ease-in-out infinite alternate;
+}
+.block-quarantined { background: #38b6ff; cursor: default; }
+@keyframes pulseCorrupt {
+  from { transform: scale(1); }
+  to { transform: scale(0.88); }
+}
+.defrag-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 11px;
+}
+.leg-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  vertical-align: middle;
+  border: 1px solid #000;
+}
+.defrag-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  background: #e9e9e9;
+  color: #111;
+  padding: 5px 8px;
+  border: 1px solid var(--win-dark);
+}
+.defrag-footer.defrag-done {
+  background: #d8ffdf;
+  color: #006b24;
+}
+
+/* Image Viewer App */
+.imgview-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.imgview-stage {
+  flex: 1;
+  background: #202020;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+.imgview-frame {
+  position: relative;
+  display: inline-block;
+  border: 2px solid #fff;
+}
+.imgview-frame img {
+  display: block;
+  max-width: 100%;
+  max-height: 270px;
+}
+.imgview-frame.zoomed img {
+  max-height: none;
+  width: 620px;
+}
+.imgview-secret-overlay {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.88);
+  color: #7fffa8;
+  border: 2px solid #7fffa8;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: bold;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+/* Customize App */
+.customize-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 8px;
+  gap: 8px;
+}
+.customize-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.preview-label { font-size: 11px; font-weight: bold; }
+.crt-mini-monitor {
+  width: 165px;
+  height: 92px;
+  border: 6px solid #b5b5b5;
+  outline: 2px solid #000;
+  position: relative;
+  overflow: hidden;
+  background: #008080;
+}
+.crt-mini-monitor.wp-clouds98 { background: linear-gradient(180deg, #5da9e9, #dff3ff); }
+.crt-mini-monitor.wp-starry98 { background: #0d153a; }
+.crt-mini-monitor.wp-vaporwave { background: linear-gradient(180deg, #2b1055, #ff6b9d, #ffc371); }
+.crt-mini-monitor.wp-matrix { background: #041207; }
+.crt-mini-monitor.wp-pipo_pattern { background: #0e6f6f; }
+.crt-mini-window {
+  position: absolute;
+  top: 14px;
+  left: 22px;
+  width: 90px;
+  height: 48px;
+  background: var(--win-gray);
+  border: 1px solid #000;
+}
+.crt-mini-title {
+  height: 10px;
+  background: var(--win-blue-1);
+}
+.crt-mini-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: var(--win-gray);
+  border-top: 1px solid #fff;
+}
+.customize-columns {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  min-height: 0;
+}
+.customize-box {
+  background: #fff;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+.customize-box-title {
+  font-weight: bold;
+  font-size: 11px;
+  color: #222;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 3px;
+}
+.customize-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.customize-opt {
+  background: transparent;
+  border: none;
+  text-align: left;
+  padding: 4px 6px;
+  font-size: 11px;
+  cursor: pointer;
+  color: #111;
+}
+.customize-opt.active {
+  background: #000080;
+  color: #fff;
+  font-weight: bold;
+}
+
+/* Y2K Modal, Ending Variants, Best Time */
+.y2k-dialog {
+  position: relative;
+  width: min(390px, 90vw);
+  height: auto;
+}
+.y2k-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+.y2k-body h3,
+.y2k-body p { margin: 0; }
+
+.ending-floppy { background: rgba(15, 55, 95, 0.72); }
+.ending-format { background: rgba(25, 0, 0, 0.85); }
+.ending-repair { background: rgba(12, 75, 52, 0.72); }
+.win98-titlebar.title-repair {
+  background: linear-gradient(90deg, #006644, #2ecc71);
+  color: #fff;
+}
+.rank-badge {
+  background: #000080;
+  color: #ffe640;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+}
+.best-time-pill {
+  font-size: 11px;
+  font-weight: bold;
+  color: #000080;
+  background: #fff;
+  border: 1px solid var(--win-dark);
+  padding: 3px 7px;
 }

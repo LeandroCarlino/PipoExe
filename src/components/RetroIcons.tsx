@@ -148,6 +148,95 @@ export const RetroIcon: React.FC<RetroIconProps> = ({ kind, size = 32 }) => {
         </svg>
       );
 
+    case 'mail':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" shapeRendering="crispEdges">
+          <rect x="3" y="7" width="26" height="18" fill="#ffffff" stroke="#000" strokeWidth="1.5" />
+          <polyline points="3,8 16,18 29,8" fill="none" stroke="#000080" strokeWidth="2" />
+          <circle cx="24" cy="9" r="4" fill="#ff3b3b" stroke="#000" strokeWidth="1" />
+        </svg>
+      );
+
+    case 'chat':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" shapeRendering="crispEdges">
+          <path d="M3 5 H25 V19 H12 L6 24 V19 H3 Z" fill="#a8e6ff" stroke="#000" strokeWidth="1.5" />
+          <rect x="8" y="10" width="12" height="2" fill="#000080" />
+          <rect x="8" y="14" width="9" height="2" fill="#000080" />
+          <circle cx="25" cy="23" r="5" fill="#7fffa8" stroke="#000" strokeWidth="1.5" />
+        </svg>
+      );
+
+    case 'mines':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" shapeRendering="crispEdges">
+          <rect x="3" y="3" width="26" height="26" fill="#c0c0c0" stroke="#000" strokeWidth="1.5" />
+          <circle cx="16" cy="16" r="7" fill="#111" />
+          <line x1="16" y1="5" x2="16" y2="27" stroke="#111" strokeWidth="2.5" />
+          <line x1="5" y1="16" x2="27" y2="16" stroke="#111" strokeWidth="2.5" />
+          <line x1="8" y1="8" x2="24" y2="24" stroke="#111" strokeWidth="2" />
+          <line x1="24" y1="8" x2="8" y2="24" stroke="#111" strokeWidth="2" />
+          <rect x="13" y="12" width="3" height="3" fill="#fff" />
+        </svg>
+      );
+
+    case 'defrag':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" shapeRendering="crispEdges">
+          <rect x="3" y="4" width="26" height="24" fill="#e6e6e6" stroke="#000" strokeWidth="1.5" />
+          <rect x="6" y="8" width="5" height="5" fill="#2ecc71" stroke="#000" strokeWidth="1" />
+          <rect x="13" y="8" width="5" height="5" fill="#3498db" stroke="#000" strokeWidth="1" />
+          <rect x="20" y="8" width="5" height="5" fill="#ff2a6d" stroke="#000" strokeWidth="1" />
+          <rect x="6" y="15" width="5" height="5" fill="#ff2a6d" stroke="#000" strokeWidth="1" />
+          <rect x="13" y="15" width="5" height="5" fill="#2ecc71" stroke="#000" strokeWidth="1" />
+          <rect x="20" y="15" width="5" height="5" fill="#3498db" stroke="#000" strokeWidth="1" />
+          <rect x="6" y="22" width="19" height="3" fill="#000080" />
+        </svg>
+      );
+
+    case 'image':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" shapeRendering="crispEdges">
+          <rect x="3" y="5" width="26" height="22" fill="#fff" stroke="#000" strokeWidth="1.5" />
+          <rect x="5" y="7" width="22" height="18" fill="#6bc5f8" />
+          <circle cx="11" cy="12" r="3" fill="#ffe640" />
+          <polygon points="5,25 13,15 20,25" fill="#2e8b57" />
+          <polygon points="15,25 21,17 27,25" fill="#1e6b40" />
+        </svg>
+      );
+
+    case 'customize':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" shapeRendering="crispEdges">
+          <rect x="3" y="4" width="26" height="19" fill="#c0c0c0" stroke="#000" strokeWidth="1.5" />
+          <rect x="6" y="7" width="20" height="13" fill="#ff70a6" />
+          <rect x="6" y="7" width="10" height="7" fill="#008080" />
+          <rect x="16" y="14" width="10" height="6" fill="#ffe640" />
+          <rect x="11" y="23" width="10" height="5" fill="#808080" stroke="#000" strokeWidth="1" />
+        </svg>
+      );
+
+    case 'floppy':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" shapeRendering="crispEdges">
+          <path d="M4 4 H25 L28 7 V28 H4 Z" fill="#1b4f9c" stroke="#000" strokeWidth="1.5" />
+          <rect x="9" y="4" width="12" height="9" fill="#d8d8d8" stroke="#000" strokeWidth="1" />
+          <rect x="16" y="5" width="3" height="6" fill="#1b4f9c" />
+          <rect x="7" y="16" width="18" height="11" fill="#fff" stroke="#000" strokeWidth="1" />
+          <line x1="9" y1="20" x2="23" y2="20" stroke="#ff2a6d" strokeWidth="1.5" />
+        </svg>
+      );
+
+    case 'patch':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" shapeRendering="crispEdges">
+          <path d="M5 3 H21 L27 9 V29 H5 Z" fill="#e6fff0" stroke="#000" strokeWidth="1.5" />
+          <path d="M21 3 V9 H27" fill="#99e6b8" stroke="#000" strokeWidth="1.5" />
+          <rect x="14" y="12" width="4" height="12" fill="#00a844" />
+          <rect x="10" y="16" width="12" height="4" fill="#00a844" />
+        </svg>
+      );
+
     case 'warning':
     default:
       return (

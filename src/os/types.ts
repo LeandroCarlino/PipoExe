@@ -7,9 +7,35 @@ export type AppId =
   | 'cmd'
   | 'recycle'
   | 'popup'
-  | 'installer';
+  | 'installer'
+  | 'mail'
+  | 'chat'
+  | 'mines'
+  | 'defrag'
+  | 'imgview'
+  | 'customize';
 
-export type EndingId = 'good' | 'bad' | 'secret';
+export type EndingId = 'good' | 'bad' | 'secret' | 'floppy' | 'format' | 'repair';
+
+export type AchievementId =
+  | 'first_win'
+  | 'all_endings'
+  | 'no_freeze'
+  | 'read_lore'
+  | 'mines_winner'
+  | 'konami_cool'
+  | 'y2k_bug'
+  | 'nightmare_survivor';
+
+export type WallpaperId =
+  | 'teal98'
+  | 'clouds98'
+  | 'starry98'
+  | 'vaporwave'
+  | 'matrix'
+  | 'pipo_pattern';
+
+export type ThemeId = 'win98' | 'hacker' | 'y2k_pink' | 'amber_crt';
 
 export type PipoMood =
   | 'happy'
@@ -28,7 +54,10 @@ export type GamePhase =
   | 'phase4_boss'
   | 'ending_good'
   | 'ending_bad'
-  | 'ending_secret';
+  | 'ending_secret'
+  | 'ending_floppy'
+  | 'ending_format'
+  | 'ending_repair';
 
 export type CoreFileKey = 'corazon' | 'memoria' | 'voz';
 
@@ -39,7 +68,9 @@ export type FileNodeType =
   | 'clone'
   | 'executable'
   | 'system'
-  | 'secret';
+  | 'secret'
+  | 'image'
+  | 'patch';
 
 export type IconKind =
   | 'pc'
@@ -56,7 +87,15 @@ export type IconKind =
   | 'cmd'
   | 'taskmgr'
   | 'heart'
-  | 'warning';
+  | 'warning'
+  | 'mail'
+  | 'chat'
+  | 'mines'
+  | 'defrag'
+  | 'image'
+  | 'customize'
+  | 'floppy'
+  | 'patch';
 
 export interface FileNode {
   id: string;
@@ -70,6 +109,8 @@ export interface FileNode {
   coreKey?: CoreFileKey;
   content?: string;
   originalContent?: string;
+  imageUrl?: string;
+  secretRevealCode?: string;
   locked?: boolean;
   inUseByPipo?: boolean;
   deleted?: boolean;
@@ -108,6 +149,7 @@ export interface WindowState {
   props?: {
     folderPath?: string;
     fileId?: string;
+    imageNodeId?: string;
     popup?: PopupPayload;
   };
 }
@@ -128,6 +170,14 @@ export interface SaveData {
   voiceVolume: number;
   reduceGlitch: boolean;
   locale: Locale;
+  runsCompleted: number;
+  lastEnding: EndingId | null;
+  achievements: AchievementId[];
+  wallpaper: WallpaperId;
+  theme: ThemeId;
+  nightmareMode: boolean;
+  speedrunMode: boolean;
+  bestTimeSeconds: number | null;
 }
 
 export interface ContextMenuState {

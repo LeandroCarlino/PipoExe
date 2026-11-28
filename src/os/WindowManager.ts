@@ -204,6 +204,11 @@ class WindowManager {
     cmd: string;
     recycle: string;
     installer: string;
+    mail: string;
+    chat: string;
+    mines: string;
+    defrag: string;
+    customize: string;
   }): void {
     this.windows = this.windows.map((w) => {
       if (w.appId === 'explorer') {
@@ -213,6 +218,11 @@ class WindowManager {
       if (w.appId === 'cmd') return { ...w, title: titles.cmd };
       if (w.appId === 'recycle') return { ...w, title: titles.recycle };
       if (w.appId === 'installer') return { ...w, title: titles.installer };
+      if (w.appId === 'mail') return { ...w, title: titles.mail };
+      if (w.appId === 'chat') return { ...w, title: titles.chat };
+      if (w.appId === 'mines') return { ...w, title: titles.mines };
+      if (w.appId === 'defrag') return { ...w, title: titles.defrag };
+      if (w.appId === 'customize') return { ...w, title: titles.customize };
       if (w.appId === 'notepad' && !w.props?.fileId) return { ...w, title: titles.notepad };
       return w;
     });

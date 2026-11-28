@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { audioSynth } from '../game/AudioSynth';
 import { gameState } from '../game/GameState';
 import { pipoAI } from '../game/PipoAI';
@@ -17,6 +17,7 @@ export const Taskbar: React.FC = () => {
   const [clock, setClock] = useState('19:98');
   const [trayTrashHover, setTrayTrashHover] = useState(false);
   const [, setTick] = useState(0);
+  const clockClicksRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
 
   useEffect(() => {
     const u1 = windowManager.subscribe(() => setTick((t) => t + 1));
@@ -50,7 +51,18 @@ export const Taskbar: React.FC = () => {
   const frozenMs = gameState.getFreezeRemainingMs();
   const controlRounded = Math.round(gs.controlPercent);
 
-  const openQuickApp = (app: 'explorer' | 'notepad' | 'taskmgr' | 'cmd') => {
+  const openQuickApp = (
+    app:
+      | 'explorer'
+      | 'notepad'
+      | 'taskmgr'
+      | 'cmd'
+      | 'mail'
+      | 'chat'
+      | 'mines'
+      | 'defrag'
+      | 'customize'
+  ) => {
     audioSynth.playClick();
     gameState.setStartMenuOpen(false);
     if (app === 'explorer') {
@@ -58,8 +70,8 @@ export const Taskbar: React.FC = () => {
         appId: 'explorer',
         title: t.windows.explorer('C:\\'),
         icon: 'folder',
-        width: 540,
-        height: 360,
+        width: 560,
+        height: 375,
         props: { folderPath: 'C:\\' },
       });
     } else if (app === 'notepad') {
@@ -85,11 +97,57 @@ export const Taskbar: React.FC = () => {
         appId: 'cmd',
         title: t.windows.cmd,
         icon: 'cmd',
-        width: 520,
-        height: 330,
+        width: 525,
+        height: 335,
         singleton: true,
       });
       pipoAI.onCmdOpened();
+    } else if (app === 'mail') {
+      windowManager.openWindow({
+        appId: 'mail',
+        title: t.windows.mail,
+        icon: 'mail',
+        width: 575,
+        height: 380,
+        singleton: true,
+      });
+      pipoAI.onMailOpened();
+    } else if (app === 'chat') {
+      windowManager.openWindow({
+        appId: 'chat',
+        title: t.windows.chat,
+        icon: 'chat',
+        width: 490,
+        height: 340,
+        singleton: true,
+      });
+    } else if (app === 'mines') {
+      windowManager.openWindow({
+        appId: 'mines',
+        title: t.windows.mines,
+        icon: 'mines',
+        width: 300,
+        height: 345,
+        singleton: true,
+      });
+    } else if (app === 'defrag') {
+      windowManager.openWindow({
+        appId: 'defrag',
+        title: t.windows.defrag,
+        icon: 'defrag',
+        width: 455,
+        height: 335,
+        singleton: true,
+      });
+    } else if (app === 'customize') {
+      windowManager.openWindow({
+        appId: 'customize',
+        title: t.windows.customize,
+        icon: 'customize',
+        width: 470,
+        height: 370,
+        singleton: true,
+      });
     }
   };
 
@@ -97,6 +155,21 @@ export const Taskbar: React.FC = () => {
     audioSynth.playClick();
     gameState.resetGame();
     pipoAI.reset();
+  };
+
+  const handleClockClick = () => {
+    audioSynth.playClick();
+    const now = Date.now();
+    if (now - clockClicksRef.current.lastAt > 2500) {
+      clockClicksRef.current.count = 0;
+    }
+    clockClicksRef.current.count += 1;
+    clockClicksRef.current.lastAt = now;
+    if (clockClicksRef.current.count >= 5) {
+      clockClicksRef.current.count = 0;
+      audioSynth.playError();
+      gameState.setY2kOpen(true);
+    }
   };
 
   const handleTaskbarTrashDrop = (e: React.DragEvent) => {
@@ -136,16 +209,28 @@ export const Taskbar: React.FC = () => {
             <div className="start-menu-content">
               <div className="start-section-label">{t.taskbar.startMenu.programs}</div>
               <button className="start-item" onClick={() => openQuickApp('explorer')}>
-                <RetroIcon kind="folder" size={18} /> {t.taskbar.startMenu.explorer}
+                <RetroIcon kind="folder" size={16} /> {t.taskbar.startMenu.explorer}
               </button>
-              <button className="start-item" onClick={() => openQuickApp('notepad')}>
-                <RetroIcon kind="notepad" size={18} /> {t.taskbar.startMenu.notepad}
+              <button className="start-item" onClick={() => openQuickApp('mail')}>
+                <RetroIcon kind="mail" size={16} /> {t.taskbar.startMenu.mail}
+              </button>
+              <button className="start-item" onClick={() => openQuickApp('chat')}>
+                <RetroIcon kind="chat" size={16} /> {t.taskbar.startMenu.chat}
+              </button>
+              <button className="start-item" onClick={() => openQuickApp('mines')}>
+                <RetroIcon kind="mines" size={16} /> {t.taskbar.startMenu.mines}
+              </button>
+              <button className="start-item" onClick={() => openQuickApp('defrag')}>
+                <RetroIcon kind="defrag" size={16} /> {t.taskbar.startMenu.defrag}
               </button>
               <button className="start-item" onClick={() => openQuickApp('taskmgr')}>
-                <RetroIcon kind="taskmgr" size={18} /> {t.taskbar.startMenu.taskmgr}
+                <RetroIcon kind="taskmgr" size={16} /> {t.taskbar.startMenu.taskmgr}
               </button>
               <button className="start-item" onClick={() => openQuickApp('cmd')}>
-                <RetroIcon kind="cmd" size={18} /> {t.taskbar.startMenu.cmd}
+                <RetroIcon kind="cmd" size={16} /> {t.taskbar.startMenu.cmd}
+              </button>
+              <button className="start-item" onClick={() => openQuickApp('customize')}>
+                <RetroIcon kind="customize" size={16} /> {t.taskbar.startMenu.customize}
               </button>
 
               <div className="start-divider" />
@@ -158,7 +243,7 @@ export const Taskbar: React.FC = () => {
                 }}
               >
                 <span>⚙</span> {t.taskbar.startMenu.pauseAndOptions} (
-                {gs.saveData.unlockedEndings.length}/3)
+                {gs.saveData.unlockedEndings.length}/6)
               </button>
 
               <div className="start-divider" />
@@ -335,7 +420,13 @@ export const Taskbar: React.FC = () => {
             ⏸
           </button>
 
-          <span className="tray-clock">{clock}</span>
+          <button
+            className="tray-clock-btn"
+            title={t.taskbar.clockTooltip}
+            onClick={handleClockClick}
+          >
+            {clock}
+          </button>
         </div>
       </footer>
     </>

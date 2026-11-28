@@ -39,11 +39,39 @@ export const App: React.FC = () => {
       pipoAI.tick(Date.now());
     }, 33);
 
-    // Prevent browser context menu globally for immersive OS feel
+    // Prevent browser context menu globally for immersive OS feel + Konami Code listener
     const blockContext = (e: MouseEvent) => e.preventDefault();
+    const konamiSeq = [
+      'arrowup',
+      'arrowup',
+      'arrowdown',
+      'arrowdown',
+      'arrowleft',
+      'arrowright',
+      'arrowleft',
+      'arrowright',
+      'b',
+      'a',
+    ];
+    let konamiIdx = 0;
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !gameState.getState().ending) {
         gameState.togglePause();
+        return;
+      }
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      const key = e.key.toLowerCase();
+      if (key === konamiSeq[konamiIdx]) {
+        konamiIdx += 1;
+        if (konamiIdx === konamiSeq.length) {
+          konamiIdx = 0;
+          pipoAI.onKonamiCode();
+        }
+      } else {
+        konamiIdx = key === konamiSeq[0] ? 1 : 0;
       }
     };
 

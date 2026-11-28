@@ -2,9 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { audioSynth } from '../game/AudioSynth';
 import { gameState } from '../game/GameState';
 import { pipoAI } from '../game/PipoAI';
+import { ChatApp } from '../os/Apps/ChatApp';
 import { CmdApp } from '../os/Apps/CmdApp';
+import { CustomizeApp } from '../os/Apps/CustomizeApp';
+import { DefragApp } from '../os/Apps/DefragApp';
 import { ExplorerApp } from '../os/Apps/ExplorerApp';
+import { ImageViewerApp } from '../os/Apps/ImageViewerApp';
 import { InstallerApp } from '../os/Apps/InstallerApp';
+import { MailApp } from '../os/Apps/MailApp';
+import { MinesApp } from '../os/Apps/MinesApp';
 import { NotepadApp } from '../os/Apps/NotepadApp';
 import { PipoPopupApp } from '../os/Apps/PipoPopupApp';
 import { RecycleBinApp } from '../os/Apps/RecycleBinApp';
@@ -82,14 +88,15 @@ export const Desktop: React.FC = () => {
   const isFrozen = gameState.isFrozen();
   const isCorrupted = gs.controlPercent >= 45 && !gs.saveData.reduceGlitch;
   const isInverted = gameState.isCursorInverted();
+  const isFlipped = gameState.isScreenFlipped();
 
   const openExplorer = (path: string) => {
     windowManager.openWindow({
       appId: 'explorer',
       title: t.windows.explorer(path),
-      icon: path === 'C:\\' ? 'pc' : 'folder',
-      width: 550,
-      height: 365,
+      icon: path === 'C:\\' ? 'pc' : path.includes('Fotos') ? 'image' : 'folder',
+      width: 560,
+      height: 375,
       props: { folderPath: path },
     });
     pipoAI.onFolderOpened(path);
@@ -142,6 +149,62 @@ export const Desktop: React.FC = () => {
     pipoAI.onCmdOpened();
   };
 
+  const openMail = () => {
+    windowManager.openWindow({
+      appId: 'mail',
+      title: t.windows.mail,
+      icon: 'mail',
+      width: 575,
+      height: 380,
+      singleton: true,
+    });
+    pipoAI.onMailOpened();
+  };
+
+  const openChat = () => {
+    windowManager.openWindow({
+      appId: 'chat',
+      title: t.windows.chat,
+      icon: 'chat',
+      width: 490,
+      height: 340,
+      singleton: true,
+    });
+  };
+
+  const openMines = () => {
+    windowManager.openWindow({
+      appId: 'mines',
+      title: t.windows.mines,
+      icon: 'mines',
+      width: 300,
+      height: 345,
+      singleton: true,
+    });
+  };
+
+  const openDefrag = () => {
+    windowManager.openWindow({
+      appId: 'defrag',
+      title: t.windows.defrag,
+      icon: 'defrag',
+      width: 455,
+      height: 335,
+      singleton: true,
+    });
+  };
+
+  const openCustomize = () => {
+    windowManager.openWindow({
+      appId: 'customize',
+      title: t.windows.customize,
+      icon: 'customize',
+      width: 470,
+      height: 370,
+      singleton: true,
+    });
+  };
+
   const openRecycle = () => {
     windowManager.openWindow({
       appId: 'recycle',
@@ -178,6 +241,13 @@ export const Desktop: React.FC = () => {
       onOpen: () => openExplorer('C:\\Mis Documentos'),
     },
     {
+      id: 'sc_fotos',
+      label: scText.fotos,
+      corruptedLabel: scText.fotosCorrupt,
+      icon: 'image',
+      onOpen: () => openExplorer('C:\\Mis Documentos\\Fotos'),
+    },
+    {
       id: 'sc_recycle',
       label: scText.recycle,
       corruptedLabel: scText.recycleCorrupt,
@@ -193,6 +263,34 @@ export const Desktop: React.FC = () => {
       onOpen: () => openNotepad('file_leeme', scText.leeme),
     },
     {
+      id: 'sc_mail',
+      label: scText.mail,
+      corruptedLabel: scText.mailCorrupt,
+      icon: 'mail',
+      onOpen: openMail,
+    },
+    {
+      id: 'sc_chat',
+      label: scText.chat,
+      corruptedLabel: scText.chatCorrupt,
+      icon: 'chat',
+      onOpen: openChat,
+    },
+    {
+      id: 'sc_mines',
+      label: scText.mines,
+      corruptedLabel: scText.minesCorrupt,
+      icon: 'mines',
+      onOpen: openMines,
+    },
+    {
+      id: 'sc_defrag',
+      label: scText.defrag,
+      corruptedLabel: scText.defragCorrupt,
+      icon: 'defrag',
+      onOpen: openDefrag,
+    },
+    {
       id: 'sc_taskmgr',
       label: scText.taskmgr,
       corruptedLabel: scText.taskmgrCorrupt,
@@ -205,6 +303,13 @@ export const Desktop: React.FC = () => {
       corruptedLabel: scText.cmdCorrupt,
       icon: 'cmd',
       onOpen: openCmd,
+    },
+    {
+      id: 'sc_customize',
+      label: scText.customize,
+      corruptedLabel: scText.customizeCorrupt,
+      icon: 'customize',
+      onOpen: openCustomize,
     },
   ];
 
@@ -229,13 +334,16 @@ export const Desktop: React.FC = () => {
   const handleDesktopContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
     setContextMenu({
-      x: Math.min(e.clientX, window.innerWidth - 210),
-      y: Math.min(e.clientY, window.innerHeight - 185),
+      x: Math.min(e.clientX, window.innerWidth - 220),
+      y: Math.min(e.clientY, window.innerHeight - 235),
       items: [
         { label: t.desktop.ctx.openPc, action: () => openExplorer('C:\\') },
+        { label: t.desktop.ctx.openMail, action: openMail },
+        { label: t.desktop.ctx.openChat, action: openChat },
         { label: t.desktop.ctx.taskmgr, action: openTaskMgr },
         { label: t.desktop.ctx.openCmd, action: openCmd },
         { label: '', divider: true },
+        { label: t.desktop.ctx.customize, action: openCustomize },
         {
           label: t.desktop.ctx.refresh,
           action: () => {
@@ -285,6 +393,18 @@ export const Desktop: React.FC = () => {
         return <RecycleBinApp />;
       case 'installer':
         return <InstallerApp windowId={win.id} />;
+      case 'mail':
+        return <MailApp />;
+      case 'chat':
+        return <ChatApp />;
+      case 'mines':
+        return <MinesApp />;
+      case 'defrag':
+        return <DefragApp />;
+      case 'imgview':
+        return <ImageViewerApp imageNodeId={win.props?.imageNodeId} />;
+      case 'customize':
+        return <CustomizeApp />;
       case 'popup':
         return win.props?.popup ? (
           <PipoPopupApp windowId={win.id} popup={win.props.popup} />
@@ -295,7 +415,7 @@ export const Desktop: React.FC = () => {
   };
 
   const corruptionLevel =
-    gs.ending === 'secret'
+    gs.ending === 'secret' || gs.ending === 'repair'
       ? 'secret'
       : gs.saveData.reduceGlitch
       ? gs.controlPercent >= 60
@@ -309,13 +429,16 @@ export const Desktop: React.FC = () => {
       ? 'medium'
       : 'clean';
 
+  const mins = Math.floor(gs.elapsedSeconds / 60);
+  const secs = (gs.elapsedSeconds % 60).toFixed(1).padStart(4, '0');
+
   return (
     <div
-      className={`os-viewport corruption-${corruptionLevel} ${
+      className={`os-viewport wp-${gs.saveData.wallpaper} theme-${gs.saveData.theme} corruption-${corruptionLevel} ${
         gs.saveData.reduceGlitch ? 'reduce-glitch' : ''
       } ${shaking !== 'none' ? `shake-${shaking}` : ''} ${
         isFrozen ? 'world-frozen' : ''
-      }`}
+      } ${isFlipped ? 'screen-flipped' : ''}`}
       onContextMenu={handleDesktopContextMenu}
       onClick={() => {
         setSelectedIcon(null);
@@ -339,6 +462,20 @@ export const Desktop: React.FC = () => {
         </div>
       )}
 
+      {/* Optional Speedrun / Nightmare HUD Pills */}
+      {(gs.saveData.speedrunMode || gs.saveData.nightmareMode) && !gs.ending && (
+        <div className="hud-mode-pills">
+          {gs.saveData.nightmareMode && (
+            <span className="hud-pill hud-nightmare">{t.desktop.nightmareBadge}</span>
+          )}
+          {gs.saveData.speedrunMode && (
+            <span className="hud-pill hud-speedrun">
+              {t.desktop.speedrunLabel} {mins}:{secs}
+            </span>
+          )}
+        </div>
+      )}
+
       {isInverted && (
         <>
           <div className="inverted-banner">{t.desktop.invertedBanner}</div>
@@ -351,6 +488,8 @@ export const Desktop: React.FC = () => {
           </div>
         </>
       )}
+
+      {isFlipped && <div className="inverted-banner">{t.desktop.flippedBanner}</div>}
 
       <div className="desktop-icons">
         {shortcuts.map((sc) => {
@@ -394,7 +533,7 @@ export const Desktop: React.FC = () => {
                   : undefined
               }
             >
-              <RetroIcon kind={sc.icon} size={36} />
+              <RetroIcon kind={sc.icon} size={32} />
               <span>{displayLabel}</span>
               {sc.highlight && <em className="new-pill">{t.desktop.newPill}</em>}
               {sc.isRecycle && gs.draggingNodeId && (
@@ -428,7 +567,7 @@ export const Desktop: React.FC = () => {
             onContextMenu={(e) => handleCloneContextMenu(e, clone.id, clone.name)}
             title={t.desktop.cloneTooltip}
           >
-            <RetroIcon kind="clone" size={36} />
+            <RetroIcon kind="clone" size={32} />
             <span>{clone.name}</span>
             <em className="fake-pill">
               {isFrozen ? t.desktop.cloneFakeLabel : t.desktop.fakePill}
@@ -462,6 +601,33 @@ export const Desktop: React.FC = () => {
       <StickyNote />
       <PipoSprite />
 
+      {/* Y2K Clock 5-Click Easter Egg Modal */}
+      {gs.y2kOpen && (
+        <div className="pause-backdrop" onClick={() => gameState.setY2kOpen(false)}>
+          <div className="win98-window y2k-dialog" onClick={(e) => e.stopPropagation()}>
+            <div className="win98-titlebar title-popup">
+              <div className="win98-title-left">
+                <RetroIcon kind="warning" size={16} />
+                <span className="win98-title-text">{t.desktop.y2k.title}</span>
+              </div>
+            </div>
+            <div className="y2k-body">
+              <h3>{t.desktop.y2k.heading}</h3>
+              <p>{t.desktop.y2k.body}</p>
+              <button
+                className="win98-btn"
+                onClick={() => {
+                  audioSynth.playClick();
+                  gameState.setY2kOpen(false);
+                }}
+              >
+                {t.desktop.y2k.btn}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {gs.fakeShutdownStage !== 'none' && (
         <div className="fake-shutdown-overlay">
           {gs.fakeShutdownStage === 'shutting_down' ? (
@@ -477,6 +643,12 @@ export const Desktop: React.FC = () => {
               <span>{t.desktop.fakeShutdown.prankSub}</span>
             </div>
           )}
+        </div>
+      )}
+
+      {gs.achievementToast && (
+        <div className="achievement-toast">
+          {t.alerts.achievementUnlocked(t.pause.achNames[gs.achievementToast])}
         </div>
       )}
 

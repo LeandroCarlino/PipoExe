@@ -111,18 +111,42 @@ class PipoAIController {
     const startY = Math.max(120, vh - 215);
     this.targetX = startX;
     this.targetY = startY;
-    this.nextAttackAt = Date.now() + 9000;
-    this.nextInvertAt = Date.now() + 26000;
-    this.nextRogueAt = Date.now() + 18000;
+
+    const gs = gameState.getState();
+    const isNightmare = gs.saveData.nightmareMode;
+    this.nextAttackAt = Date.now() + (isNightmare ? 4500 : 9000);
+    this.nextInvertAt = Date.now() + 25000;
+    this.nextRogueAt = Date.now() + 17000;
     this.nextWanderAt = Date.now() + 4500;
+
+    let greeting = gameState.t().pipo.greeting;
+    let initialMood: PipoMood = 'happy';
+
+    // New Game+ Meta-memory
+    if (gs.saveData.runsCompleted > 0 && gs.saveData.lastEnding) {
+      greeting = gameState.t().pipo.ngGreetings[gs.saveData.lastEnding] ?? greeting;
+      if (gs.saveData.lastEnding === 'good' || gs.saveData.lastEnding === 'format') {
+        initialMood = 'confused';
+      } else if (
+        gs.saveData.lastEnding === 'secret' ||
+        gs.saveData.lastEnding === 'repair'
+      ) {
+        initialMood = 'love';
+      }
+    }
+
+    if (isNightmare) {
+      initialMood = 'angry';
+    }
+
     this.state = {
       ...this.state,
       visible: true,
       x: startX,
       y: startY,
-      mood: 'happy',
+      mood: initialMood,
     };
-    this.say(gameState.t().pipo.greeting, 'happy', 7500);
+    this.say(greeting, initialMood, 7800);
   }
 
   public say(text: string, mood?: PipoMood, durationMs = 5600): void {
@@ -225,7 +249,11 @@ class PipoAIController {
       gameState.escalateToSuspicious();
       this.say(p.fileNotes, 'angry', 5500);
       window.setTimeout(() => {
-        if (!gameState.isFrozen() && !gameState.getState().paused && !gameState.getState().ending) {
+        if (
+          !gameState.isFrozen() &&
+          !gameState.getState().paused &&
+          !gameState.getState().ending
+        ) {
           const lines = gameState.t().pipo.notepadSabotageLines;
           const line = lines[this.sabotageCount % lines.length];
           this.sabotageCount += 1;
@@ -236,6 +264,52 @@ class PipoAIController {
         }
       }, 2400);
     }
+  }
+
+  public onImageOpened(imageId: string): void {
+    const gs = gameState.getState();
+    if (!gs.pipoInstalled || gs.ending || gameState.isFrozen()) return;
+    const p = gameState.t().pipo;
+    if (imageId === 'img_diagrama') {
+      gameState.escalateToSuspicious();
+      this.say(p.imageDiagramReaction, 'angry', 5000);
+    } else if (imageId === 'img_dibujo') {
+      this.say(p.imageDrawingReaction, 'love', 4800);
+    } else {
+      this.say(p.imagePhotoReaction, 'happy', 4500);
+    }
+  }
+
+  public onMailOpened(): void {
+    const gs = gameState.getState();
+    if (!gs.pipoInstalled || gs.ending || gameState.isFrozen()) return;
+    gameState.markDocsExplored();
+    if (gs.phase !== 'phase1_friendly') {
+      this.say(gameState.t().pipo.mailOpened, 'confused', 4800);
+    }
+  }
+
+  public onChatConnected(): void {
+    const gs = gameState.getState();
+    if (!gs.pipoInstalled || gs.ending || gameState.isFrozen()) return;
+    gameState.escalateToSuspicious();
+    this.say(gameState.t().pipo.chatConnected, 'angry', 5000);
+  }
+
+  public onCustomizeChanged(wpName: string): void {
+    const gs = gameState.getState();
+    if (!gs.pipoInstalled || gs.ending || gameState.isFrozen()) return;
+    this.say(gameState.t().customize.pipoReact(wpName), 'happy', 4200);
+  }
+
+  public onKonamiCode(): void {
+    const gs = gameState.getState();
+    if (!gs.pipoInstalled) {
+      gameState.installPipo();
+      this.activate();
+    }
+    gameState.activateKonamiCoolMode();
+    this.say(gameState.t().pipo.konamiSay, 'happy', 5500);
   }
 
   public onCoreDeleted(coreKey: CoreFileKey, deletedCount: number): void {
@@ -423,7 +497,7 @@ class PipoAIController {
   public tick(now: number): void {
     const gs = gameState.getState();
 
-    if (gs.ending === 'secret') {
+    if (gs.ending === 'secret' || gs.ending === 'repair' || gs.ending === 'floppy') {
       this.state = {
         ...this.state,
         visible: true,
@@ -442,6 +516,7 @@ class PipoAIController {
     if (gs.paused) return;
 
     const frozen = gameState.isFrozen(now);
+    const nightmareMult = gs.saveData.nightmareMode ? 0.78 : 1.0;
 
     let displayedText = this.state.displayedText;
     let isTalking = this.state.isTalking;
@@ -560,15 +635,15 @@ class PipoAIController {
           if (roll < 0.5) this.spawnPopupAttack();
           else if (roll < 0.8) this.spawnCloneAttack();
           else this.sabotageOpenNotepad();
-          this.nextAttackAt = now + 9500 + Math.random() * 3500;
+          this.nextAttackAt = now + (9500 + Math.random() * 3500) * nightmareMult;
         } else if (gs.phase === 'phase3_panic') {
           if (roll < 0.28) this.spawnPopupAttack();
           else if (roll < 0.52) this.startWindowHijack();
           else if (roll < 0.72 && now >= this.nextRogueAt && this.startRogueCursorAttack()) {
-            this.nextRogueAt = now + 18000;
+            this.nextRogueAt = now + 18000 * nightmareMult;
           } else if (roll < 0.9) this.spawnCloneAttack();
           else this.sabotageOpenNotepad();
-          this.nextAttackAt = now + 6800 + Math.random() * 2500;
+          this.nextAttackAt = now + (6800 + Math.random() * 2500) * nightmareMult;
         } else if (gs.phase === 'phase4_boss') {
           if (!gs.fakeShutdownUsed && gs.controlPercent >= 62 && Math.random() < 0.32) {
             if (gameState.triggerFakeShutdown()) {
@@ -577,7 +652,7 @@ class PipoAIController {
           } else if (roll < 0.24) this.spawnPopupAttack();
           else if (roll < 0.46) this.startWindowHijack();
           else if (roll < 0.66 && now >= this.nextRogueAt && this.startRogueCursorAttack()) {
-            this.nextRogueAt = now + 15000;
+            this.nextRogueAt = now + 15000 * nightmareMult;
           } else if (roll < 0.82) this.spawnCloneAttack();
           else if (now >= this.nextInvertAt) {
             gameState.triggerInvertedCursor(4200);
@@ -586,12 +661,15 @@ class PipoAIController {
           } else {
             this.sabotageOpenNotepad();
           }
-          this.nextAttackAt = now + 5200 + Math.random() * 2000;
+          this.nextAttackAt = now + (5200 + Math.random() * 2000) * nightmareMult;
         }
       }
     }
 
-    const bobOffset = frozen
+    const dancing = gameState.isPipoDancing(now);
+    const bobOffset = dancing
+      ? Math.sin(now / 65) * 10
+      : frozen
       ? 0
       : gs.phase === 'phase4_boss'
       ? Math.sin(now / 65) * 4

@@ -33,6 +33,7 @@ export const StickyNote: React.FC = () => {
   ];
 
   const completed = flags.filter(Boolean).length;
+  const taskTexts = ts.tasks(gs.activePassword);
 
   return (
     <aside
@@ -56,7 +57,7 @@ export const StickyNote: React.FC = () => {
       {!collapsed && (
         <div className="sticky-body">
           <ul>
-            {ts.tasks.map((text, idx) => (
+            {taskTexts.map((text, idx) => (
               <li key={idx} className={flags[idx] ? 'task-done' : ''}>
                 <span>{flags[idx] ? '☑' : '☐'}</span>
                 <span>{text}</span>

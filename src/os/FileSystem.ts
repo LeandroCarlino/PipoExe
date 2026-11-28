@@ -1,7 +1,7 @@
 import { getTranslations } from '../i18n/translations';
 import { CoreFileKey, FileNode, Locale } from './types';
 
-export const ACCEPTED_PASSWORDS = ['AMIGO98', 'FRIEND98'];
+export const NG_PLUS_PASSWORDS = ['AMIGO98', 'LAB1998', 'VERA98', 'PIPO98'];
 
 const CLONE_TEMPLATES: Record<Locale, { name: string; icon: 'clone' }[]> = {
   es: [
@@ -30,8 +30,9 @@ const CLONE_TEMPLATES: Record<Locale, { name: string; icon: 'clone' }[]> = {
   ],
 };
 
-function createInitialNodes(locale: Locale): FileNode[] {
+function createInitialNodes(locale: Locale, password: string): FileNode[] {
   const fsText = getTranslations(locale).fs;
+  const notesText = fsText.notas(password);
 
   return [
     // Root folders
@@ -50,6 +51,16 @@ function createInitialNodes(locale: Locale): FileNode[] {
       corruptedName: 'NO_ENTRES_AQUI',
       path: 'C:\\Mis Documentos',
       parentPath: 'C:\\',
+      type: 'folder',
+      icon: 'folder',
+      sizeKB: 0,
+    },
+    {
+      id: 'folder_fotos',
+      name: 'Fotos',
+      corruptedName: 'RECUERDOS_1998',
+      path: 'C:\\Mis Documentos\\Fotos',
+      parentPath: 'C:\\Mis Documentos',
       type: 'folder',
       icon: 'folder',
       sizeKB: 0,
@@ -124,8 +135,8 @@ function createInitialNodes(locale: Locale): FileNode[] {
       type: 'text',
       icon: 'notepad',
       sizeKB: 3,
-      content: fsText.notas,
-      originalContent: fsText.notas,
+      content: notesText,
+      originalContent: notesText,
     },
     {
       id: 'file_abrazo',
@@ -140,6 +151,62 @@ function createInitialNodes(locale: Locale): FileNode[] {
       originalContent: fsText.abrazo,
     },
 
+    // Mis Documentos\Fotos (Real generated 1998 images + easter egg text)
+    {
+      id: 'img_verano',
+      name: 'verano_1998.png',
+      corruptedName: 'SOLO_TU_Y_YO.png',
+      path: 'C:\\Mis Documentos\\Fotos\\verano_1998.png',
+      parentPath: 'C:\\Mis Documentos\\Fotos',
+      type: 'image',
+      icon: 'image',
+      sizeKB: 412,
+      imageUrl: './photos/verano_1998.png',
+    },
+    {
+      id: 'img_escritorio',
+      name: 'martin_escritorio_1998.png',
+      path: 'C:\\Mis Documentos\\Fotos\\martin_escritorio_1998.png',
+      parentPath: 'C:\\Mis Documentos\\Fotos',
+      type: 'image',
+      icon: 'image',
+      sizeKB: 388,
+      imageUrl: './photos/martin_escritorio_1998.png',
+    },
+    {
+      id: 'img_diagrama',
+      name: 'lab98_diagrama.png',
+      corruptedName: 'NO_MIRAR.png',
+      path: 'C:\\Mis Documentos\\Fotos\\lab98_diagrama.png',
+      parentPath: 'C:\\Mis Documentos\\Fotos',
+      type: 'image',
+      icon: 'image',
+      sizeKB: 356,
+      imageUrl: './photos/lab98_diagrama.png',
+      secretRevealCode: 'LAB98-REPAIR',
+    },
+    {
+      id: 'img_dibujo',
+      name: 'pipo_dibujo.png',
+      path: 'C:\\Mis Documentos\\Fotos\\pipo_dibujo.png',
+      parentPath: 'C:\\Mis Documentos\\Fotos',
+      type: 'image',
+      icon: 'image',
+      sizeKB: 194,
+      imageUrl: './photos/pipo_dibujo.png',
+    },
+    {
+      id: 'file_chiste',
+      name: 'chiste_1998.txt',
+      path: 'C:\\Mis Documentos\\Fotos\\chiste_1998.txt',
+      parentPath: 'C:\\Mis Documentos\\Fotos',
+      type: 'text',
+      icon: 'notepad',
+      sizeKB: 1,
+      content: fsText.chiste,
+      originalContent: fsText.chiste,
+    },
+
     // Mis Documentos\Respaldo
     {
       id: 'core_corazon',
@@ -152,19 +219,8 @@ function createInitialNodes(locale: Locale): FileNode[] {
       icon: 'dll',
       sizeKB: 128,
     },
-    {
-      id: 'file_vacaciones',
-      name: 'foto_vacaciones.txt',
-      path: 'C:\\Mis Documentos\\Respaldo\\foto_vacaciones.txt',
-      parentPath: 'C:\\Mis Documentos\\Respaldo',
-      type: 'text',
-      icon: 'notepad',
-      sizeKB: 1,
-      content: fsText.vacaciones,
-      originalContent: fsText.vacaciones,
-    },
 
-    // C:\Sistema (Locked until AMIGO98 / FRIEND98)
+    // C:\Sistema (Locked until activePassword)
     {
       id: 'core_memoria',
       name: 'memoria.sys',
@@ -189,6 +245,17 @@ function createInitialNodes(locale: Locale): FileNode[] {
       inUseByPipo: true,
     },
     {
+      id: 'file_parche',
+      name: 'parche_lab98.dat',
+      path: 'C:\\Sistema\\parche_lab98.dat',
+      parentPath: 'C:\\Sistema',
+      type: 'patch',
+      icon: 'patch',
+      sizeKB: 64,
+      content: fsText.patchInfo,
+      originalContent: fsText.patchInfo,
+    },
+    {
       id: 'file_config_pipo',
       name: 'config_pipo.ini',
       path: 'C:\\Sistema\\config_pipo.ini',
@@ -210,6 +277,19 @@ function createInitialNodes(locale: Locale): FileNode[] {
       content: fsText.logErrores,
       originalContent: fsText.logErrores,
     },
+
+    // A:\ Floppy Drive
+    {
+      id: 'file_floppy_guide',
+      name: 'INSTRUCCIONES_A.txt',
+      path: 'A:\\INSTRUCCIONES_A.txt',
+      parentPath: 'A:\\',
+      type: 'text',
+      icon: 'notepad',
+      sizeKB: 1,
+      content: fsText.floppyGuide,
+      originalContent: fsText.floppyGuide,
+    },
   ];
 }
 
@@ -218,6 +298,7 @@ export class VirtualFileSystem {
   private listeners = new Set<() => void>();
   private cloneCounter = 0;
   private locale: Locale = 'es';
+  private activePassword = 'AMIGO98';
 
   constructor() {
     this.reset();
@@ -232,6 +313,22 @@ export class VirtualFileSystem {
     this.listeners.forEach((fn) => fn());
   }
 
+  public setPassword(pw: string): void {
+    this.activePassword = pw;
+    const notas = this.nodes.find((n) => n.id === 'file_notas');
+    if (notas) {
+      const updated = getTranslations(this.locale).fs.notas(pw);
+      const unedited = notas.content === notas.originalContent;
+      notas.originalContent = updated;
+      if (unedited) notas.content = updated;
+      this.emit();
+    }
+  }
+
+  public getPassword(): string {
+    return this.activePassword;
+  }
+
   public setLocale(locale: Locale): void {
     if (this.locale === locale) return;
     this.locale = locale;
@@ -239,11 +336,13 @@ export class VirtualFileSystem {
     const textMap: Record<string, string> = {
       file_leeme: fsText.leeme,
       file_diario: fsText.diario,
-      file_notas: fsText.notas,
+      file_notas: fsText.notas(this.activePassword),
       file_abrazo: fsText.abrazo,
       file_config_pipo: fsText.configPipo,
       file_log_errores: fsText.logErrores,
-      file_vacaciones: fsText.vacaciones,
+      file_chiste: fsText.chiste,
+      file_floppy_guide: fsText.floppyGuide,
+      file_parche: fsText.patchInfo,
     };
 
     this.nodes = this.nodes.map((n) => {
@@ -267,8 +366,9 @@ export class VirtualFileSystem {
     this.emit();
   }
 
-  public reset(): void {
-    this.nodes = createInitialNodes(this.locale);
+  public reset(password = this.activePassword): void {
+    this.activePassword = password;
+    this.nodes = createInitialNodes(this.locale, password);
     this.cloneCounter = 0;
     this.emit();
   }
@@ -316,7 +416,11 @@ export class VirtualFileSystem {
   }
 
   public unlockSystemFolder(password: string): boolean {
-    if (!ACCEPTED_PASSWORDS.includes(password.trim().toUpperCase())) {
+    const candidate = password.trim().toUpperCase();
+    const matchesActive = candidate === this.activePassword.toUpperCase();
+    const matchesEnglishAlias =
+      this.activePassword === 'AMIGO98' && candidate === 'FRIEND98';
+    if (!matchesActive && !matchesEnglishAlias) {
       return false;
     }
     const sys = this.nodes.find((n) => n.id === 'folder_sistema');

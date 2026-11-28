@@ -1,6 +1,34 @@
-import { EndingId, Locale, SaveData } from '../os/types';
+import {
+  AchievementId,
+  EndingId,
+  Locale,
+  SaveData,
+  ThemeId,
+  WallpaperId,
+} from '../os/types';
 
 const STORAGE_KEY = 'pipo_exe_save_v1';
+
+const VALID_ENDINGS: EndingId[] = ['good', 'bad', 'secret', 'floppy', 'format', 'repair'];
+const VALID_ACHIEVEMENTS: AchievementId[] = [
+  'first_win',
+  'all_endings',
+  'no_freeze',
+  'read_lore',
+  'mines_winner',
+  'konami_cool',
+  'y2k_bug',
+  'nightmare_survivor',
+];
+const VALID_WALLPAPERS: WallpaperId[] = [
+  'teal98',
+  'clouds98',
+  'starry98',
+  'vaporwave',
+  'matrix',
+  'pipo_pattern',
+];
+const VALID_THEMES: ThemeId[] = ['win98', 'hacker', 'y2k_pink', 'amber_crt'];
 
 function detectBrowserLocale(): Locale {
   if (typeof navigator === 'undefined') return 'es';
@@ -20,6 +48,14 @@ const DEFAULT_SAVE: SaveData = {
   voiceVolume: 0.75,
   reduceGlitch: false,
   locale: 'es',
+  runsCompleted: 0,
+  lastEnding: null,
+  achievements: [],
+  wallpaper: 'teal98',
+  theme: 'win98',
+  nightmareMode: false,
+  speedrunMode: false,
+  bestTimeSeconds: null,
 };
 
 export class SaveManager {
@@ -36,13 +72,19 @@ export class SaveManager {
         return {
           ...DEFAULT_SAVE,
           unlockedEndings: [],
+          achievements: [],
           locale: detectBrowserLocale(),
         };
       }
       const parsed = JSON.parse(raw) as Partial<SaveData>;
       const validEndings: EndingId[] = Array.isArray(parsed.unlockedEndings)
-        ? parsed.unlockedEndings.filter(
-            (e): e is EndingId => e === 'good' || e === 'bad' || e === 'secret'
+        ? parsed.unlockedEndings.filter((e): e is EndingId =>
+            VALID_ENDINGS.includes(e as EndingId)
+          )
+        : [];
+      const validAchievements: AchievementId[] = Array.isArray(parsed.achievements)
+        ? parsed.achievements.filter((a): a is AchievementId =>
+            VALID_ACHIEVEMENTS.includes(a as AchievementId)
           )
         : [];
       return {
@@ -57,9 +99,34 @@ export class SaveManager {
             : DEFAULT_SAVE.voiceVolume,
         reduceGlitch: Boolean(parsed.reduceGlitch),
         locale: isValidLocale(parsed.locale) ? parsed.locale : detectBrowserLocale(),
+        runsCompleted:
+          typeof parsed.runsCompleted === 'number' && parsed.runsCompleted >= 0
+            ? Math.floor(parsed.runsCompleted)
+            : 0,
+        lastEnding: VALID_ENDINGS.includes(parsed.lastEnding as EndingId)
+          ? (parsed.lastEnding as EndingId)
+          : null,
+        achievements: Array.from(new Set(validAchievements)),
+        wallpaper: VALID_WALLPAPERS.includes(parsed.wallpaper as WallpaperId)
+          ? (parsed.wallpaper as WallpaperId)
+          : DEFAULT_SAVE.wallpaper,
+        theme: VALID_THEMES.includes(parsed.theme as ThemeId)
+          ? (parsed.theme as ThemeId)
+          : DEFAULT_SAVE.theme,
+        nightmareMode: Boolean(parsed.nightmareMode),
+        speedrunMode: Boolean(parsed.speedrunMode),
+        bestTimeSeconds:
+          typeof parsed.bestTimeSeconds === 'number' && parsed.bestTimeSeconds > 0
+            ? parsed.bestTimeSeconds
+            : null,
       };
     } catch {
-      return { ...DEFAULT_SAVE, unlockedEndings: [], locale: detectBrowserLocale() };
+      return {
+        ...DEFAULT_SAVE,
+        unlockedEndings: [],
+        achievements: [],
+        locale: detectBrowserLocale(),
+      };
     }
   }
 
@@ -75,6 +142,7 @@ export class SaveManager {
     return {
       ...this.data,
       unlockedEndings: [...this.data.unlockedEndings],
+      achievements: [...this.data.achievements],
     };
   }
 
@@ -86,8 +154,47 @@ export class SaveManager {
     return this.getData();
   }
 
+  public recordEnding(ending: EndingId, elapsedSeconds: number): SaveData {
+    if (!this.data.unlockedEndings.includes(ending)) {
+      this.data.unlockedEndings = [...this.data.unlockedEndings, ending];
+    }
+    this.data.runsCompleted += 1;
+    this.data.lastEnding = ending;
+    if (ending !== 'bad' && elapsedSeconds > 0) {
+      if (
+        this.data.bestTimeSeconds === null ||
+        elapsedSeconds < this.data.bestTimeSeconds
+      ) {
+        this.data.bestTimeSeconds = Math.round(elapsedSeconds * 10) / 10;
+      }
+    }
+    this.persist();
+    return this.getData();
+  }
+
+  public unlockAchievement(id: AchievementId): { saveData: SaveData; isNew: boolean } {
+    if (this.data.achievements.includes(id)) {
+      return { saveData: this.getData(), isNew: false };
+    }
+    this.data.achievements = [...this.data.achievements, id];
+    this.persist();
+    return { saveData: this.getData(), isNew: true };
+  }
+
   public updateSettings(
-    partial: Partial<Pick<SaveData, 'sfxVolume' | 'voiceVolume' | 'reduceGlitch' | 'locale'>>
+    partial: Partial<
+      Pick<
+        SaveData,
+        | 'sfxVolume'
+        | 'voiceVolume'
+        | 'reduceGlitch'
+        | 'locale'
+        | 'wallpaper'
+        | 'theme'
+        | 'nightmareMode'
+        | 'speedrunMode'
+      >
+    >
   ): SaveData {
     this.data = {
       ...this.data,
